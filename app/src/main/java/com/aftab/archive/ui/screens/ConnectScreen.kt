@@ -51,13 +51,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aftab.archive.data.ChatMessage
-import com.aftab.archive.data.LocalizedUi
 import com.aftab.archive.data.UserSession
 import com.aftab.archive.ui.theme.CosmicColors
 
 @Composable
 fun ConnectScreen(
-    ui: LocalizedUi,
     userSession: UserSession?,
     isCreateAccountMode: Boolean,
     authLoading: Boolean,
@@ -78,14 +76,15 @@ fun ConnectScreen(
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         Text(
-            text = ui.connectKicker,
+            text = "DIRECT DIALOGUE · REALTIME THREAD",
             style = MaterialTheme.typography.labelSmall,
-            color = CosmicColors.Gold
+            color = CosmicColors.Gold,
+            letterSpacing = 1.2.sp
         )
         Text(
-            text = ui.connectHeading,
+            text = "Chat with AK",
             style = MaterialTheme.typography.headlineMedium,
-            color = CosmicColors.Ink
+            color = CosmicColors.IvoryGold
         )
 
         Spacer(modifier = Modifier.height(6.dp))
@@ -98,7 +97,7 @@ fun ConnectScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
-                    text = ui.connectLead,
+                    text = "Aftab se seedhi baat karne ke liye sign in karein ya account banayein. Aapke messages safe thread mein save rahenge.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = CosmicColors.Muted
                 )
@@ -109,13 +108,13 @@ fun ConnectScreen(
 
                 Surface(
                     shape = RoundedCornerShape(20.dp),
-                    color = CosmicColors.Surface.copy(alpha = 0.94f),
+                    color = CosmicColors.Surface,
                     border = BorderStroke(1.dp, CosmicColors.BorderSubtle)
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = CosmicColors.Background,
+                            color = CosmicColors.DeepObsidian.copy(alpha = 0.75f),
                             border = BorderStroke(1.dp, CosmicColors.BorderMuted)
                         ) {
                             Row(
@@ -130,13 +129,13 @@ fun ConnectScreen(
                                         .clip(RoundedCornerShape(9.dp))
                                         .clickable { onAuthModeChange(false) },
                                     shape = RoundedCornerShape(9.dp),
-                                    color = if (!isCreateAccountMode) CosmicColors.Gold else CosmicColors.Background
+                                    color = if (!isCreateAccountMode) CosmicColors.Gold else CosmicColors.DeepObsidian
                                 ) {
                                     Text(
-                                        text = ui.connectSignIn,
+                                        text = "Sign In",
                                         fontSize = 13.sp,
                                         fontWeight = if (!isCreateAccountMode) FontWeight.SemiBold else FontWeight.Normal,
-                                        color = if (!isCreateAccountMode) CosmicColors.Background else CosmicColors.Muted,
+                                        color = if (!isCreateAccountMode) CosmicColors.DeepObsidian else CosmicColors.Muted,
                                         textAlign = TextAlign.Center,
                                         modifier = Modifier.padding(vertical = 8.dp)
                                     )
@@ -147,13 +146,13 @@ fun ConnectScreen(
                                         .clip(RoundedCornerShape(9.dp))
                                         .clickable { onAuthModeChange(true) },
                                     shape = RoundedCornerShape(9.dp),
-                                    color = if (isCreateAccountMode) CosmicColors.Gold else CosmicColors.Background
+                                    color = if (isCreateAccountMode) CosmicColors.Gold else CosmicColors.DeepObsidian
                                 ) {
                                     Text(
-                                        text = ui.connectCreateAccount,
+                                        text = "Create Account",
                                         fontSize = 13.sp,
                                         fontWeight = if (isCreateAccountMode) FontWeight.SemiBold else FontWeight.Normal,
-                                        color = if (isCreateAccountMode) CosmicColors.Background else CosmicColors.Muted,
+                                        color = if (isCreateAccountMode) CosmicColors.DeepObsidian else CosmicColors.Muted,
                                         textAlign = TextAlign.Center,
                                         modifier = Modifier.padding(vertical = 8.dp)
                                     )
@@ -169,8 +168,8 @@ fun ConnectScreen(
                                 onValueChange = { name = it },
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
-                                label = { Text(ui.connectNameLabel) },
-                                placeholder = { Text(ui.connectNameHint, color = CosmicColors.Muted) },
+                                label = { Text("Your Name") },
+                                placeholder = { Text("e.g. Aarav / Sara", color = CosmicColors.Muted) },
                                 colors = authFieldColors(),
                                 shape = RoundedCornerShape(12.dp)
                             )
@@ -182,7 +181,7 @@ fun ConnectScreen(
                             onValueChange = { email = it },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
-                            label = { Text(ui.connectEmailLabel) },
+                            label = { Text("Email Address") },
                             placeholder = { Text("you@example.com", color = CosmicColors.Muted) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                             colors = authFieldColors(),
@@ -196,7 +195,7 @@ fun ConnectScreen(
                             onValueChange = { password = it },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
-                            label = { Text(ui.connectPassLabel) },
+                            label = { Text("Password") },
                             visualTransformation = PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                             colors = authFieldColors(),
@@ -213,19 +212,19 @@ fun ConnectScreen(
                                 .height(48.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = CosmicColors.Gold,
-                                contentColor = CosmicColors.Background
+                                contentColor = CosmicColors.DeepObsidian
                             ),
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             if (authLoading) {
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(20.dp),
-                                    color = CosmicColors.Background,
+                                    color = CosmicColors.DeepObsidian,
                                     strokeWidth = 2.dp
                                 )
                             } else {
                                 Text(
-                                    text = if (isCreateAccountMode) ui.connectBtnCreate else ui.connectBtnSignIn,
+                                    text = if (isCreateAccountMode) "Create Account & Enter" else "Sign In to Chat",
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
@@ -246,7 +245,7 @@ fun ConnectScreen(
             var messageInput by remember { mutableStateOf("") }
             val listState = rememberLazyListState()
 
-            val displayMessages = remember(chatMessages, userSession.name, ui.connectWelcomePrefix) {
+            val displayMessages = remember(chatMessages, userSession.name) {
                 if (chatMessages.isNotEmpty()) {
                     chatMessages
                 } else {
@@ -256,7 +255,7 @@ fun ConnectScreen(
                             userId = userSession.userId,
                             visitorName = userSession.name,
                             visitorEmail = userSession.email,
-                            message = "${ui.connectWelcomePrefix}${userSession.name}${ui.connectWelcomeSuffix}",
+                            message = "Assalamu Alaikum / Hello ${userSession.name}! Aapka thread Aftab Khan ke saath open hai. Apna sawal ya message yahan likh sakte hain.",
                             sender = "admin",
                             createdAt = ""
                         )
@@ -290,7 +289,7 @@ fun ConnectScreen(
                             color = CosmicColors.Ink
                         )
                         Text(
-                            text = if (chatLoading) ui.connectSyncing else ui.connectLiveStatus,
+                            text = if (chatLoading) "Syncing thread..." else "Live auto-sync active (every 5s)",
                             style = MaterialTheme.typography.labelSmall,
                             color = CosmicColors.Gold
                         )
@@ -321,7 +320,7 @@ fun ConnectScreen(
                     .weight(1f)
                     .fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
-                color = CosmicColors.Surface.copy(alpha = 0.88f),
+                color = CosmicColors.Surface,
                 border = BorderStroke(1.dp, CosmicColors.BorderSubtle)
             ) {
                 LazyColumn(
@@ -394,7 +393,7 @@ fun ConnectScreen(
                     modifier = Modifier.weight(1f),
                     singleLine = true,
                     placeholder = {
-                        Text(ui.connectInputHint, color = CosmicColors.Muted, fontSize = 13.sp)
+                        Text("Write a message to Aftab...", color = CosmicColors.Muted, fontSize = 13.sp)
                     },
                     colors = authFieldColors(),
                     shape = RoundedCornerShape(14.dp)
@@ -416,14 +415,14 @@ fun ConnectScreen(
                     if (chatSending) {
                         CircularProgressIndicator(
                             modifier = Modifier.padding(12.dp),
-                            color = CosmicColors.Background,
+                            color = CosmicColors.DeepObsidian,
                             strokeWidth = 2.dp
                         )
                     } else {
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.Send,
                             contentDescription = "Send",
-                            tint = CosmicColors.Background,
+                            tint = CosmicColors.DeepObsidian,
                             modifier = Modifier.padding(12.dp)
                         )
                     }
@@ -441,6 +440,6 @@ private fun authFieldColors() = OutlinedTextFieldDefaults.colors(
     unfocusedLabelColor = CosmicColors.Muted,
     focusedTextColor = CosmicColors.Ink,
     unfocusedTextColor = CosmicColors.Ink,
-    focusedContainerColor = CosmicColors.Background,
-    unfocusedContainerColor = CosmicColors.Background
+    focusedContainerColor = CosmicColors.DeepObsidian,
+    unfocusedContainerColor = CosmicColors.DeepObsidian
 )

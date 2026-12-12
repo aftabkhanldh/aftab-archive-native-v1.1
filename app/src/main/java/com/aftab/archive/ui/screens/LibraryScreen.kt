@@ -43,19 +43,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aftab.archive.data.AppLanguage
+import com.aftab.archive.data.ContentMode
 import com.aftab.archive.data.Essay
 import com.aftab.archive.data.EssayProgress
 import com.aftab.archive.data.LibrarySubTab
-import com.aftab.archive.data.LocalizedUi
 import com.aftab.archive.data.StarterData
-import com.aftab.archive.data.UiStrings
 import com.aftab.archive.ui.theme.CosmicColors
 
 @Composable
 fun LibraryScreen(
-    ui: LocalizedUi,
-    language: AppLanguage,
+    contentMode: ContentMode,
     essays: List<Essay>,
     subTab: LibrarySubTab,
     query: String,
@@ -64,6 +61,7 @@ fun LibraryScreen(
     bookmarkedIds: Set<String>,
     essayProgress: Map<String, EssayProgress>,
     isSyncing: Boolean,
+    onModeChange: (ContentMode) -> Unit,
     onSubTabChange: (LibrarySubTab) -> Unit,
     onQueryChange: (String) -> Unit,
     onCategoryChange: (String) -> Unit,
@@ -78,12 +76,13 @@ fun LibraryScreen(
             val catOk = selectedCategory == "All" || essay.category.equals(selectedCategory, ignoreCase = true)
             val statOk = selectedStatus == "All" || essay.status.equals(selectedStatus, ignoreCase = true)
             val qOk = q.isBlank() ||
+                essay.titleDefault.lowercase().contains(q) ||
                 essay.titleEn.lowercase().contains(q) ||
                 essay.titleHi.lowercase().contains(q) ||
+                essay.summaryDefault.lowercase().contains(q) ||
                 essay.summaryEn.lowercase().contains(q) ||
                 essay.summaryHi.lowercase().contains(q) ||
-                essay.bodyEn.lowercase().contains(q) ||
-                essay.bodyHi.lowercase().contains(q) ||
+                essay.bodyDefault.lowercase().contains(q) ||
                 essay.category.lowercase().contains(q)
             catOk && statOk && qOk
         }
@@ -104,14 +103,14 @@ fun LibraryScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = ui.libKicker,
+                        text = "01 / DIGITAL ARCHIVE",
                         style = MaterialTheme.typography.labelSmall,
                         color = CosmicColors.Gold
                     )
                     Text(
-                        text = "${ui.libHeading} (${essays.size})",
+                        text = "Knowledge Library (${essays.size})",
                         style = MaterialTheme.typography.headlineMedium,
                         color = CosmicColors.Ink
                     )
@@ -128,7 +127,15 @@ fun LibraryScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Sub-Tabs: Essays | Books | Saved
+            // 3-Mode Language Switcher: Default | English | हिन्दी
+            ThreeModeSwitcher(
+                activeMode = contentMode,
+                onModeChange = onModeChange
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Sub-Tabs: Essays | Books & Credits | Saved
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = CosmicColors.Surface,
@@ -143,9 +150,9 @@ fun LibraryScreen(
                     LibrarySubTab.entries.forEach { tab ->
                         val active = tab == subTab
                         val label = when (tab) {
-                            LibrarySubTab.ESSAYS -> ui.libTabEssays
-                            LibrarySubTab.BOOKS -> ui.libTabBooks
-                            LibrarySubTab.SAVED -> "${ui.libTabSaved} (${savedEssays.size})"
+                            LibrarySubTab.SAVED -> "Saved (${savedEssays.size})"
+                            LibrarySubTab.BOOKS -> "Books"
+                            LibrarySubTab.ESSAYS -> "Essays"
                         }
                         Surface(
                             modifier = Modifier
@@ -153,13 +160,13 @@ fun LibraryScreen(
                                 .clip(RoundedCornerShape(10.dp))
                                 .clickable { onSubTabChange(tab) },
                             shape = RoundedCornerShape(10.dp),
-                            color = if (active) CosmicColors.Gold else CosmicColors.Surface
+                            color = if (active) CosmicColors.Gold else CosmicColors.SurfaceSolid.copy(alpha = 0.45f)
                         ) {
                             Text(
                                 text = label,
                                 fontSize = 13.sp,
                                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                                color = if (active) CosmicColors.Background else CosmicColors.Muted,
+                                color = if (active) CosmicColors.DeepObsidian else CosmicColors.Muted,
                                 modifier = Modifier.padding(vertical = 8.dp),
                                 textAlign = TextAlign.Center
                             )
@@ -179,7 +186,7 @@ fun LibraryScreen(
                         singleLine = true,
                         placeholder = {
                             Text(
-                                ui.libSearchHint,
+                                "Search — God, Big Bang, Nihilism, Free Will, Quantum…",
                                 color = CosmicColors.Muted,
                                 fontSize = 13.5.sp
                             )
@@ -209,7 +216,7 @@ fun LibraryScreen(
                     ) {
                         (listOf("All") + StarterData.categories).forEach { cat ->
                             FilterPill(
-                                label = UiStrings.localizeCategory(cat, language),
+                                label = cat,
                                 selected = cat == selectedCategory,
                                 onClick = { onCategoryChange(cat) }
                             )
@@ -227,7 +234,7 @@ fun LibraryScreen(
                     ) {
                         (listOf("All") + StarterData.statuses).forEach { st ->
                             FilterPill(
-                                label = UiStrings.localizeStatus(st, language),
+                                label = st,
                                 selected = st == selectedStatus,
                                 onClick = { onStatusChange(st) },
                                 accentCopper = true
@@ -239,15 +246,14 @@ fun LibraryScreen(
                 if (filteredEssays.isEmpty()) {
                     item {
                         EmptyArchiveState(
-                            title = ui.libEmptyTitle,
-                            subtitle = ui.libEmptySubtitle
+                            title = "No matching essays",
+                            subtitle = "Try clearing filters or searching another concept."
                         )
                     }
                 } else {
                     items(filteredEssays, key = { it.id }) { essay ->
                         EssayCard(
-                            ui = ui,
-                            language = language,
+                            mode = contentMode,
                             essay = essay,
                             progress = essayProgress[essay.id],
                             isBookmarked = bookmarkedIds.contains(essay.id),
@@ -261,7 +267,7 @@ fun LibraryScreen(
             LibrarySubTab.BOOKS -> {
                 item {
                     Text(
-                        text = ui.libBooksIntro,
+                        text = "In books, scientists aur philosophers ne meri thinking aur is archive ki buniyad ko shape kiya hai. Har essay mein inka proper intellectual credit diya gaya hai.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = CosmicColors.Muted
                     )
@@ -269,12 +275,12 @@ fun LibraryScreen(
                 items(StarterData.books, key = { it.title }) { book ->
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = CosmicColors.Surface.copy(alpha = 0.92f),
+                        color = CosmicColors.Surface,
                         border = BorderStroke(1.dp, CosmicColors.BorderSubtle)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
-                                text = book.domain(language).uppercase(),
+                                text = book.domain.uppercase(),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = CosmicColors.Gold
                             )
@@ -287,13 +293,13 @@ fun LibraryScreen(
                                 color = CosmicColors.Ink
                             )
                             Text(
-                                text = "${ui.byLabel} ${book.author}",
+                                text = "by ${book.author}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = CosmicColors.GoldBright
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = book.note(language),
+                                text = book.note,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = CosmicColors.Muted
                             )
@@ -306,15 +312,14 @@ fun LibraryScreen(
                 if (savedEssays.isEmpty()) {
                     item {
                         EmptyArchiveState(
-                            title = ui.libSavedEmptyTitle,
-                            subtitle = ui.libSavedEmptySubtitle
+                            title = "No saved bookmarks yet",
+                            subtitle = "Tap the bookmark icon on any essay or inside the Reading Room to save it for offline reading."
                         )
                     }
                 } else {
                     items(savedEssays, key = { "saved-${it.id}" }) { essay ->
                         EssayCard(
-                            ui = ui,
-                            language = language,
+                            mode = contentMode,
                             essay = essay,
                             progress = essayProgress[essay.id],
                             isBookmarked = true,
@@ -329,6 +334,48 @@ fun LibraryScreen(
 }
 
 @Composable
+fun ThreeModeSwitcher(
+    activeMode: ContentMode,
+    onModeChange: (ContentMode) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = CosmicColors.Surface,
+        border = BorderStroke(1.dp, CosmicColors.BorderSubtle)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            ContentMode.entries.forEach { mode ->
+                val selected = mode == activeMode
+                Surface(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(9.dp))
+                        .clickable { onModeChange(mode) },
+                    shape = RoundedCornerShape(9.dp),
+                    color = if (selected) CosmicColors.GoldBright else CosmicColors.SurfaceSolid.copy(alpha = 0.45f)
+                ) {
+                    Text(
+                        text = mode.label,
+                        fontSize = 12.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (selected) CosmicColors.DeepObsidian else CosmicColors.Muted,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(vertical = 6.dp, horizontal = 4.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun FilterPill(
     label: String,
     selected: Boolean,
@@ -336,7 +383,7 @@ fun FilterPill(
     accentCopper: Boolean = false
 ) {
     val activeBg = if (accentCopper) CosmicColors.Copper else CosmicColors.Gold
-    val activeText = if (accentCopper) CosmicColors.Ink else CosmicColors.Background
+    val activeText = if (accentCopper) CosmicColors.Ink else CosmicColors.DeepObsidian
     Surface(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
@@ -360,8 +407,7 @@ fun FilterPill(
 
 @Composable
 private fun EssayCard(
-    ui: LocalizedUi,
-    language: AppLanguage,
+    mode: ContentMode,
     essay: Essay,
     progress: EssayProgress?,
     isBookmarked: Boolean,
@@ -375,7 +421,7 @@ private fun EssayCard(
             .clip(RoundedCornerShape(18.dp))
             .clickable { onClick() },
         shape = RoundedCornerShape(18.dp),
-        color = CosmicColors.Surface.copy(alpha = 0.92f),
+        color = CosmicColors.Surface,
         border = BorderStroke(1.dp, CosmicColors.BorderSubtle)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -389,7 +435,7 @@ private fun EssayCard(
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        text = UiStrings.localizeCategory(essay.category, language).uppercase(),
+                        text = essay.category.uppercase(),
                         style = MaterialTheme.typography.labelSmall,
                         color = CosmicColors.Gold,
                         maxLines = 1,
@@ -422,12 +468,12 @@ private fun EssayCard(
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = essay.title(language),
+                text = essay.title(mode),
                 style = MaterialTheme.typography.titleLarge,
                 color = CosmicColors.Ink
             )
 
-            val summary = essay.summary(language)
+            val summary = essay.summary(mode)
             if (summary.isNotBlank()) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
@@ -441,9 +487,8 @@ private fun EssayCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Mandatory Metadata Strip: Author · Date · ReadTime
             Text(
-                text = "${essay.author} · ${essay.date} · ${essay.readTime(language)}",
+                text = "${essay.author} · ${essay.date} · ${essay.readTime}",
                 style = MaterialTheme.typography.labelSmall,
                 color = CosmicColors.Muted
             )
@@ -451,9 +496,9 @@ private fun EssayCard(
             if (essay.references.isNotBlank()) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "${ui.referencesLabel}: ${essay.references}",
+                    text = "References: ${essay.references}",
                     fontSize = 11.sp,
-                    color = CosmicColors.Gold.copy(alpha = 0.8f),
+                    color = CosmicColors.Gold.copy(alpha = 0.82f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -476,7 +521,7 @@ private fun EssayCard(
                         border = BorderStroke(1.dp, CosmicColors.BorderMuted)
                     ) {
                         Text(
-                            text = UiStrings.localizeStatus(essay.status, language),
+                            text = essay.status,
                             style = MaterialTheme.typography.labelSmall,
                             color = CosmicColors.GoldBright,
                             modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
@@ -490,7 +535,7 @@ private fun EssayCard(
                             border = BorderStroke(1.dp, CosmicColors.SuccessGreen.copy(alpha = 0.5f))
                         ) {
                             Text(
-                                text = ui.completedBadge,
+                                text = "Completed ✓",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = CosmicColors.SuccessGreen,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -506,9 +551,9 @@ private fun EssayCard(
                 }
 
                 Text(
-                    text = ui.openBookLabel,
+                    text = "Open Book →",
                     style = MaterialTheme.typography.labelSmall,
-                    color = CosmicColors.Gold
+                    color = CosmicColors.GoldBright
                 )
             }
 
@@ -533,7 +578,7 @@ private fun EmptyArchiveState(title: String, subtitle: String) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        color = CosmicColors.Surface.copy(alpha = 0.85f),
+        color = CosmicColors.Surface,
         border = BorderStroke(1.dp, CosmicColors.BorderMuted)
     ) {
         Column(

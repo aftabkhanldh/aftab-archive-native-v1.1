@@ -6,61 +6,30 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Heirloom Deep Cosmic Obsidian Radial Gradient -->
+    <!-- Deep Cosmic Obsidian Radial Base (#1B1009 -> #070403) -->
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="radial"
                 android:centerX="54"
-                android:centerY="48"
-                android:gradientRadius="66">
-                <item android:offset="0.0" android:color="#160D08" />
-                <item android:offset="0.52" android:color="#0C0704" />
+                android:centerY="50"
+                android:gradientRadius="68">
+                <item android:offset="0.0" android:color="#1B1009" />
+                <item android:offset="0.58" android:color="#0D0704" />
                 <item android:offset="1.0" android:color="#070403" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Warm Subtle Inner Spine Nebula Glow -->
-    <path android:pathData="M54,18 A36,36 0 1,0 54,90 A36,36 0 1,0 54,18 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="radial"
-                android:centerX="54"
-                android:centerY="56"
-                android:gradientRadius="36">
-                <item android:offset="0.0" android:color="#26C8743A" />
-                <item android:offset="0.65" android:color="#0DE3AC72" />
-                <item android:offset="1.0" android:color="#00070403" />
-            </gradient>
-        </aapt:attr>
-    </path>
-
-    <!-- Concentric Golden Astrolabe Orbital Hairlines -->
+    <!-- Subtle Astrolabe Outer Orbital Rings -->
     <path
-        android:pathData="M54,12 A42,42 0 1,0 54,96 A42,42 0 1,0 54,12 Z"
+        android:pathData="M54,11 A43,43 0 1,0 54,97 A43,43 0 1,0 54,11 Z"
         android:strokeWidth="0.45"
-        android:strokeColor="#38E3AC72"
-        android:fillColor="#00000000" />
-    <path
-        android:pathData="M54,19 A35,35 0 1,0 54,89 A35,35 0 1,0 54,19 Z"
-        android:strokeWidth="0.55"
         android:strokeColor="#48F3C78E"
         android:fillColor="#00000000" />
-
-    <!-- Subtle Astrolabe Cardinal Tick Marks -->
     <path
-        android:pathData="M54,10 L54,14 M54,94 L54,98 M10,54 L14,54 M94,54 L98,54"
-        android:strokeWidth="0.55"
-        android:strokeColor="#4DE3AC72"
-        android:strokeLineCap="round"
+        android:pathData="M54,15 A39,39 0 1,0 54,93 A39,39 0 1,0 54,15 Z"
+        android:strokeWidth="0.4"
+        android:strokeColor="#38C8743A"
         android:fillColor="#00000000" />
-
-    <!-- Faint Pinpoint Cosmic Stars -->
-    <path android:pathData="M23,24a0.85,0.85 0 1,0 1.7,0a0.85,0.85 0 1,0 -1.7,0" android:fillColor="#99FFF6DF" />
-    <path android:pathData="M83,26a0.75,0.75 0 1,0 1.5,0a0.75,0.75 0 1,0 -1.5,0" android:fillColor="#88F3C78E" />
-    <path android:pathData="M21,79a0.75,0.75 0 1,0 1.5,0a0.75,0.75 0 1,0 -1.5,0" android:fillColor="#77F1E9DC" />
-    <path android:pathData="M85,81a0.85,0.85 0 1,0 1.7,0a0.85,0.85 0 1,0 -1.7,0" android:fillColor="#88F3C78E" />
-    <path android:pathData="M34,17a0.55,0.55 0 1,0 1.1,0a0.55,0.55 0 1,0 -1.1,0" android:fillColor="#66FFF6DF" />
-    <path android:pathData="M73,18a0.55,0.55 0 1,0 1.1,0a0.55,0.55 0 1,0 -1.1,0" android:fillColor="#669EC5FF" />
 </vector>

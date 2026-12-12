@@ -45,23 +45,27 @@ class ArchiveRepository {
                         val title = obj.safeStr("title")
                         val desc = obj.safeStr("description")
                         val body = obj.safeStr("body")
+                        val credit = obj.safeStr("credit")
                         val wordCount = body.split(Regex("\\s+")).filter { it.isNotBlank() }.size
                         val mins = (wordCount / 180).coerceAtLeast(2)
                         add(
                             Essay(
                                 id = obj.safeStr("id"),
-                                titleEn = title,
-                                titleHi = title,
                                 category = obj.safeStr("category", "My Own Theories & Thoughts"),
                                 status = obj.safeStr("status", "Personal perspective"),
                                 author = "Aftab Khan",
                                 date = obj.safeStr("created_at").take(10),
-                                readTimeEn = "$mins min read",
-                                readTimeHi = "$mins मिनट",
+                                readTime = "$mins min read",
+                                references = credit,
+                                credit = credit,
+                                titleDefault = title,
+                                summaryDefault = desc,
+                                bodyDefault = body,
+                                titleEn = title,
                                 summaryEn = desc,
-                                summaryHi = desc,
-                                references = obj.safeStr("credit"),
                                 bodyEn = body,
+                                titleHi = title,
+                                summaryHi = desc,
                                 bodyHi = body,
                                 isUniversal = obj.optBoolean("is_universal", false),
                                 aiApproved = !obj.has("ai_approved") || obj.isNull("ai_approved") || obj.optBoolean("ai_approved", true),
@@ -121,16 +125,19 @@ class ArchiveRepository {
                         add(
                             GalleryArtifact(
                                 id = obj.safeStr("id"),
-                                titleEn = gTitle,
-                                titleHi = gTitle,
                                 category = obj.safeStr("category", "Cosmology").ifBlank { "Cosmology" },
-                                descEn = gCaption,
-                                descHi = gCaption,
-                                factEn = gCaption,
-                                factHi = gCaption,
                                 credit = obj.safeStr("credit", "The Aftab Archive").ifBlank { "The Aftab Archive" },
                                 imageUrl = obj.safeStr("image_url").takeIf { it.isNotBlank() },
                                 artType = "deepfield",
+                                titleDefault = gTitle,
+                                descDefault = gCaption,
+                                factDefault = gCaption,
+                                titleEn = gTitle,
+                                descEn = gCaption,
+                                factEn = gCaption,
+                                titleHi = gTitle,
+                                descHi = gCaption,
+                                factHi = gCaption,
                                 isFromCloud = true
                             )
                         )
@@ -349,7 +356,7 @@ class ArchiveRepository {
                 "None"
             } else {
                 sources.joinToString("\n\n---\n\n") { s ->
-                    "[Title: ${s.titleEn} | Status: ${s.status}]\n${s.bodyEn.take(1400)}"
+                    "[Title: ${s.titleDefault} | Status: ${s.status}]\n${s.bodyDefault.take(1400)}"
                 }
             }
 

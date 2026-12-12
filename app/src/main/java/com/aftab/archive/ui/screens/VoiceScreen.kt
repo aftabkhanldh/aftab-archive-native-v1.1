@@ -53,9 +53,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aftab.archive.audio.VoicePlayerState
-import com.aftab.archive.data.AppLanguage
-import com.aftab.archive.data.LocalizedUi
-import com.aftab.archive.data.UiStrings
 import com.aftab.archive.data.VoiceEpisode
 import com.aftab.archive.ui.theme.CosmicColors
 import kotlin.math.abs
@@ -63,8 +60,6 @@ import kotlin.math.sin
 
 @Composable
 fun VoiceScreen(
-    ui: LocalizedUi,
-    language: AppLanguage,
     episodes: List<VoiceEpisode>,
     playerState: VoicePlayerState,
     onSelectEpisode: (VoiceEpisode) -> Unit,
@@ -82,18 +77,19 @@ fun VoiceScreen(
     ) {
         item {
             Text(
-                text = ui.voiceKicker,
+                text = "SPOKEN REFLECTIONS · VOICE NOTES",
                 style = MaterialTheme.typography.labelSmall,
-                color = CosmicColors.Gold
+                color = CosmicColors.Gold,
+                letterSpacing = 1.2.sp
             )
             Text(
-                text = ui.voiceHeading,
+                text = "Aftab's Voice",
                 style = MaterialTheme.typography.headlineMedium,
-                color = CosmicColors.Ink
+                color = CosmicColors.IvoryGold
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = ui.voiceLead,
+                text = "Raw recorded monologues, philosophical reflections aur raat ki khamoshi mein kiye gaye notes.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = CosmicColors.Muted
             )
@@ -103,8 +99,8 @@ fun VoiceScreen(
             item {
                 Surface(
                     shape = RoundedCornerShape(22.dp),
-                    color = CosmicColors.Surface.copy(alpha = 0.94f),
-                    border = BorderStroke(1.dp, CosmicColors.Gold.copy(alpha = 0.4f))
+                    color = CosmicColors.Surface,
+                    border = BorderStroke(1.dp, CosmicColors.Gold.copy(alpha = 0.42f))
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Row(
@@ -113,7 +109,7 @@ fun VoiceScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = UiStrings.localizeCategory(active.category, language).uppercase(),
+                                text = active.category.uppercase(),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = CosmicColors.Gold
                             )
@@ -138,7 +134,7 @@ fun VoiceScreen(
                         Text(
                             text = active.title,
                             style = MaterialTheme.typography.titleLarge,
-                            color = CosmicColors.Ink
+                            color = CosmicColors.IvoryGold
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
@@ -150,7 +146,7 @@ fun VoiceScreen(
                         if (!playerState.errorText.isNullOrBlank()) {
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = ui.voiceStreamError,
+                                text = playerState.errorText ?: "Audio stream unavailable on this device.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = CosmicColors.ErrorRed,
                                 fontSize = 12.sp
@@ -176,14 +172,14 @@ fun VoiceScreen(
                                     if (playerState.isPreparing) {
                                         CircularProgressIndicator(
                                             modifier = Modifier.size(22.dp),
-                                            color = CosmicColors.Background,
+                                            color = CosmicColors.DeepObsidian,
                                             strokeWidth = 2.5.dp
                                         )
                                     } else {
                                         Icon(
                                             imageVector = if (playerState.isPlaying) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
                                             contentDescription = if (playerState.isPlaying) "Pause" else "Play",
-                                            tint = CosmicColors.Background,
+                                            tint = CosmicColors.DeepObsidian,
                                             modifier = Modifier.size(26.dp)
                                         )
                                     }
@@ -227,7 +223,7 @@ fun VoiceScreen(
                             Spacer(modifier = Modifier.height(12.dp))
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
-                                color = CosmicColors.Background.copy(alpha = 0.6f),
+                                color = CosmicColors.DeepObsidian.copy(alpha = 0.65f),
                                 border = BorderStroke(1.dp, CosmicColors.BorderMuted)
                             ) {
                                 Column {
@@ -240,7 +236,7 @@ fun VoiceScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = ui.voiceTranscriptLabel,
+                                            text = "Transcript",
                                             style = MaterialTheme.typography.titleMedium,
                                             color = CosmicColors.GoldBright,
                                             fontSize = 13.5.sp
@@ -273,7 +269,7 @@ fun VoiceScreen(
         item {
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "${ui.voiceAllEpisodes} (${episodes.size})",
+                text = "All Episodes (${episodes.size})",
                 style = MaterialTheme.typography.titleLarge,
                 color = CosmicColors.Ink
             )
@@ -287,7 +283,7 @@ fun VoiceScreen(
                     .clip(RoundedCornerShape(16.dp))
                     .clickable { onSelectEpisode(ep) },
                 shape = RoundedCornerShape(16.dp),
-                color = if (isSelected) CosmicColors.SurfaceElevated else CosmicColors.Surface.copy(alpha = 0.9f),
+                color = if (isSelected) CosmicColors.SurfaceElevated else CosmicColors.Surface,
                 border = BorderStroke(
                     1.dp,
                     if (isSelected) CosmicColors.Gold else CosmicColors.BorderSubtle
@@ -301,7 +297,7 @@ fun VoiceScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = UiStrings.localizeCategory(ep.category, language).uppercase(),
+                                text = ep.category.uppercase(),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = CosmicColors.Gold
                             )
@@ -327,7 +323,7 @@ fun VoiceScreen(
                         fontFamily = FontFamily.Serif,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 16.sp,
-                        color = CosmicColors.Ink
+                        color = CosmicColors.IvoryGold
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(

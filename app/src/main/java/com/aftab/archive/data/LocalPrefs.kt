@@ -17,18 +17,38 @@ class LocalPrefs(context: Context) {
         private const val KEY_READER_FONT_SIZE = "reader_font_size"
         private const val KEY_READER_THEME = "reader_theme"
         private const val KEY_BATTERY_SAVER = "battery_saver"
-        private const val KEY_LANGUAGE = "app_language"
+        private const val KEY_LIBRARY_MODE = "library_content_mode"
+        private const val KEY_GALLERY_MODE = "gallery_content_mode"
+        private const val KEY_ABOUT_LANG = "about_story_lang"
         private const val PREFIX_PROGRESS = "essay_progress_"
         private const val PREFIX_LAST_PAGE = "essay_last_page_"
     }
 
-    fun getLanguage(): AppLanguage {
-        val code = prefs.getString(KEY_LANGUAGE, AppLanguage.EN.code)
-        return if (code == AppLanguage.HI.code) AppLanguage.HI else AppLanguage.EN
+    fun getLibraryMode(): ContentMode {
+        val raw = prefs.getString(KEY_LIBRARY_MODE, ContentMode.DEFAULT.name)
+        return runCatching { ContentMode.valueOf(raw ?: "") }.getOrDefault(ContentMode.DEFAULT)
     }
 
-    fun saveLanguage(lang: AppLanguage) {
-        prefs.edit().putString(KEY_LANGUAGE, lang.code).apply()
+    fun saveLibraryMode(mode: ContentMode) {
+        prefs.edit().putString(KEY_LIBRARY_MODE, mode.name).apply()
+    }
+
+    fun getGalleryMode(): ContentMode {
+        val raw = prefs.getString(KEY_GALLERY_MODE, ContentMode.DEFAULT.name)
+        return runCatching { ContentMode.valueOf(raw ?: "") }.getOrDefault(ContentMode.DEFAULT)
+    }
+
+    fun saveGalleryMode(mode: ContentMode) {
+        prefs.edit().putString(KEY_GALLERY_MODE, mode.name).apply()
+    }
+
+    fun getAboutLang(): AboutLang {
+        val raw = prefs.getString(KEY_ABOUT_LANG, AboutLang.HI.name)
+        return runCatching { AboutLang.valueOf(raw ?: "") }.getOrDefault(AboutLang.HI)
+    }
+
+    fun saveAboutLang(lang: AboutLang) {
+        prefs.edit().putString(KEY_ABOUT_LANG, lang.name).apply()
     }
 
     fun getAllEssayProgress(essayIds: List<String>): Map<String, EssayProgress> {

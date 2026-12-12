@@ -13,6 +13,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -31,11 +32,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aftab.archive.data.ArchiveTab
-import com.aftab.archive.data.UiStrings
 import com.aftab.archive.ui.ArchiveViewModel
-import com.aftab.archive.ui.components.AnimatedStarfieldBackground
 import com.aftab.archive.ui.components.ArchiveTopBar
 import com.aftab.archive.ui.components.CosmicBottomNavBar
+import com.aftab.archive.ui.components.CosmicSkyBackdrop
 import com.aftab.archive.ui.components.CosmicSplashScreen
 import com.aftab.archive.ui.screens.AboutAftabDialog
 import com.aftab.archive.ui.screens.AftabAiScreen
@@ -53,8 +53,8 @@ import kotlinx.coroutines.delay
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(AndroidColor.parseColor("#070403")),
-            navigationBarStyle = SystemBarStyle.dark(AndroidColor.parseColor("#070403"))
+            statusBarStyle = SystemBarStyle.dark(AndroidColor.parseColor("#070504")),
+            navigationBarStyle = SystemBarStyle.dark(AndroidColor.parseColor("#070504"))
         )
         super.onCreate(savedInstanceState)
         setContent {
@@ -69,7 +69,6 @@ class MainActivity : ComponentActivity() {
 private fun AftabArchiveRoot(viewModel: ArchiveViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsState()
     val voiceState by viewModel.voiceState.collectAsState()
-    val ui = UiStrings.get(state.language)
 
     LaunchedEffect(state.statusToast) {
         if (state.statusToast != null) {
@@ -78,18 +77,19 @@ private fun AftabArchiveRoot(viewModel: ArchiveViewModel = viewModel()) {
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        // Live Cosmic Starfield Canvas Behind All Screens
-        AnimatedStarfieldBackground(paused = state.batterySaver || state.showSplash)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(CosmicColors.DeepObsidian)
+    ) {
+        // Live Cosmic Starfield, Nebula & Shooting Stars Behind All Screens
+        CosmicSkyBackdrop(paused = state.batterySaver || state.showSplash)
 
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
                 ArchiveTopBar(
-                    ui = ui,
-                    language = state.language,
                     batterySaver = state.batterySaver,
-                    onToggleLanguage = viewModel::toggleLanguage,
                     onToggleBatterySaver = viewModel::toggleBatterySaver,
                     onOpenAbout = { viewModel.setAboutDialogVisible(true) },
                     onLogoClick = { viewModel.selectTab(ArchiveTab.HOME) }
@@ -97,7 +97,6 @@ private fun AftabArchiveRoot(viewModel: ArchiveViewModel = viewModel()) {
             },
             bottomBar = {
                 CosmicBottomNavBar(
-                    ui = ui,
                     currentTab = state.currentTab,
                     onSelectTab = viewModel::selectTab
                 )
@@ -117,9 +116,8 @@ private fun AftabArchiveRoot(viewModel: ArchiveViewModel = viewModel()) {
                 ) { tab ->
                     when (tab) {
                         ArchiveTab.HOME -> HomeScreen(
-                            ui = ui,
-                            language = state.language,
                             essays = state.essays,
+                            batterySaver = state.batterySaver,
                             onExploreLibrary = { viewModel.selectTab(ArchiveTab.LIBRARY) },
                             onAskAi = { viewModel.selectTab(ArchiveTab.AI) },
                             onReplayIntro = viewModel::replaySplash,
@@ -129,8 +127,7 @@ private fun AftabArchiveRoot(viewModel: ArchiveViewModel = viewModel()) {
                         )
 
                         ArchiveTab.LIBRARY -> LibraryScreen(
-                            ui = ui,
-                            language = state.language,
+                            contentMode = state.libraryMode,
                             essays = state.essays,
                             subTab = state.librarySubTab,
                             query = state.libraryQuery,
@@ -139,6 +136,7 @@ private fun AftabArchiveRoot(viewModel: ArchiveViewModel = viewModel()) {
                             bookmarkedIds = state.bookmarkedIds,
                             essayProgress = state.essayProgress,
                             isSyncing = state.isSyncingCloud,
+                            onModeChange = viewModel::setLibraryMode,
                             onSubTabChange = viewModel::setLibrarySubTab,
                             onQueryChange = viewModel::setLibraryQuery,
                             onCategoryChange = viewModel::setLibraryCategory,
@@ -149,19 +147,17 @@ private fun AftabArchiveRoot(viewModel: ArchiveViewModel = viewModel()) {
                         )
 
                         ArchiveTab.GALLERY -> GalleryScreen(
-                            ui = ui,
-                            language = state.language,
+                            contentMode = state.galleryMode,
                             items = state.galleryItems,
                             query = state.galleryQuery,
                             selectedCategory = state.galleryCategory,
+                            onModeChange = viewModel::setGalleryMode,
                             onQueryChange = viewModel::setGalleryQuery,
                             onCategoryChange = viewModel::setGalleryCategory,
                             onOpenItem = viewModel::openLightbox
                         )
 
                         ArchiveTab.VOICE -> VoiceScreen(
-                            ui = ui,
-                            language = state.language,
                             episodes = state.voiceEpisodes,
                             playerState = voiceState,
                             onSelectEpisode = viewModel::selectVoiceEpisode,
@@ -171,8 +167,6 @@ private fun AftabArchiveRoot(viewModel: ArchiveViewModel = viewModel()) {
                         )
 
                         ArchiveTab.AI -> AftabAiScreen(
-                            ui = ui,
-                            language = state.language,
                             mode = state.aiMode,
                             messages = state.aiMessages,
                             onModeChange = viewModel::setAiMode,
@@ -181,7 +175,6 @@ private fun AftabArchiveRoot(viewModel: ArchiveViewModel = viewModel()) {
                         )
 
                         ArchiveTab.CONNECT -> ConnectScreen(
-                            ui = ui,
                             userSession = state.userSession,
                             isCreateAccountMode = state.isCreateAccountMode,
                             authLoading = state.authLoading,
@@ -228,13 +221,13 @@ private fun AftabArchiveRoot(viewModel: ArchiveViewModel = viewModel()) {
         // Native Book Reading Room Overlay
         state.activeReadingEssay?.let { openEssay ->
             ReadingRoomDialog(
-                ui = ui,
-                language = state.language,
+                contentMode = state.libraryMode,
                 essay = openEssay,
                 initialProgress = state.essayProgress[openEssay.id],
                 readerTheme = state.readerTheme,
                 fontSizeSp = state.readerFontSizeSp,
                 isBookmarked = state.bookmarkedIds.contains(openEssay.id),
+                onModeChange = viewModel::setLibraryMode,
                 onProgressChanged = { pageIdx, total ->
                     viewModel.updateReadingProgress(openEssay.id, pageIdx, total)
                 },
@@ -249,10 +242,10 @@ private fun AftabArchiveRoot(viewModel: ArchiveViewModel = viewModel()) {
         // Gallery Lightbox Overlay with Swipe & 1..100 Counter
         state.activeLightboxItem?.let { item ->
             GalleryLightboxDialog(
-                ui = ui,
-                language = state.language,
+                contentMode = state.galleryMode,
                 allItems = state.galleryItems,
                 initialItem = item,
+                onModeChange = viewModel::setGalleryMode,
                 onDismiss = viewModel::closeLightbox
             )
         }
@@ -260,18 +253,19 @@ private fun AftabArchiveRoot(viewModel: ArchiveViewModel = viewModel()) {
         // About AK Modal
         if (state.showAboutDialog) {
             AboutAftabDialog(
-                ui = ui,
+                aboutLang = state.aboutLang,
+                onAboutLangChange = viewModel::setAboutLang,
+                onCopyToast = viewModel::showToast,
                 onDismiss = { viewModel.setAboutDialogVisible(false) }
             )
         }
 
-        // Native 4-Act Animated Cosmic Splash Screen Overlay
+        // Native Cinematic Big Bang + Centered Site Logo Intro Overlay
         AnimatedVisibility(
             visible = state.showSplash,
             exit = fadeOut(tween(420))
         ) {
             CosmicSplashScreen(
-                ui = ui,
                 onFinished = viewModel::dismissSplash
             )
         }

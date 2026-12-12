@@ -5,14 +5,15 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.aftab.archive.audio.VoiceAudioController
 import com.aftab.archive.audio.VoicePlayerState
+import com.aftab.archive.data.AboutLang
 import com.aftab.archive.data.AiMessage
 import com.aftab.archive.data.AiMode
-import com.aftab.archive.data.AppLanguage
 import com.aftab.archive.data.ArchiveRepository
 import com.aftab.archive.data.ArchiveTab
 import com.aftab.archive.data.AssetDataLoader
 import com.aftab.archive.data.AuthResult
 import com.aftab.archive.data.ChatMessage
+import com.aftab.archive.data.ContentMode
 import com.aftab.archive.data.Essay
 import com.aftab.archive.data.EssayProgress
 import com.aftab.archive.data.GalleryArtifact
@@ -20,7 +21,6 @@ import com.aftab.archive.data.LibrarySubTab
 import com.aftab.archive.data.LocalPrefs
 import com.aftab.archive.data.ReaderTheme
 import com.aftab.archive.data.StarterData
-import com.aftab.archive.data.UiStrings
 import com.aftab.archive.data.UserSession
 import com.aftab.archive.data.VoiceEpisode
 import kotlinx.coroutines.Job
@@ -33,12 +33,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class ArchiveUiState(
-    val language: AppLanguage = AppLanguage.EN,
     val showSplash: Boolean = true,
     val currentTab: ArchiveTab = ArchiveTab.HOME,
     val batterySaver: Boolean = false,
     val statusToast: String? = null,
     val showAboutDialog: Boolean = false,
+
+    // 3-Mode Content Switchers + About Language
+    val libraryMode: ContentMode = ContentMode.DEFAULT,
+    val galleryMode: ContentMode = ContentMode.DEFAULT,
+    val aboutLang: AboutLang = AboutLang.HI,
 
     // Cloud & Archive Data
     val isSyncingCloud: Boolean = false,
@@ -66,7 +70,13 @@ data class ArchiveUiState(
 
     // Aftab AI
     val aiMode: AiMode = AiMode.KNOWLEDGE,
-    val aiMessages: List<AiMessage> = emptyList(),
+    val aiMessages: List<AiMessage> = listOf(
+        AiMessage(
+            id = "ai-welcome",
+            isUser = false,
+            text = "Brahmaand 13.8 arab saal se khamosh hai — par sawaal poochhna kabhi band nahi hua. Quantum reality, Ishwar ka wajood, consciousness, ya Aftab ke documented khayal — aaj kis raaz ko kholna hai?"
+        )
+    ),
 
     // Connect (Chat with AK)
     val userSession: UserSession? = null,
@@ -87,27 +97,19 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
     private val localEssays: List<Essay> = AssetDataLoader.loadEssays(application)
     private val localGallery: List<GalleryArtifact> = AssetDataLoader.loadGallery(application)
 
-    private val initialLang = prefs.getLanguage()
-    private val initialStrings = UiStrings.get(initialLang)
-
     private val _uiState = MutableStateFlow(
         ArchiveUiState(
-            language = initialLang,
             batterySaver = prefs.isBatterySaver(),
+            libraryMode = prefs.getLibraryMode(),
+            galleryMode = prefs.getGalleryMode(),
+            aboutLang = prefs.getAboutLang(),
             essays = localEssays,
             galleryItems = localGallery,
             bookmarkedIds = prefs.getBookmarks(),
             essayProgress = prefs.getAllEssayProgress(localEssays.map { it.id }),
             readerFontSizeSp = prefs.getReaderFontSize(),
             readerTheme = prefs.getReaderTheme(),
-            userSession = prefs.getUserSession(),
-            aiMessages = listOf(
-                AiMessage(
-                    id = "ai-welcome",
-                    isUser = false,
-                    text = initialStrings.aiWelcome
-                )
-            )
+            userSession = prefs.getUserSession()
         )
     )
     val uiState: StateFlow<ArchiveUiState> = _uiState.asStateFlow()
@@ -120,22 +122,6 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
         hydrateFromCloud()
         if (_uiState.value.userSession != null) {
             refreshChatMessages()
-        }
-    }
-
-    fun toggleLanguage() {
-        val next = if (_uiState.value.language == AppLanguage.EN) AppLanguage.HI else AppLanguage.EN
-        prefs.saveLanguage(next)
-        val strings = UiStrings.get(next)
-        _uiState.update { state ->
-            val updatedAi = state.aiMessages.map { msg ->
-                if (msg.id == "ai-welcome") msg.copy(text = strings.aiWelcome) else msg
-            }
-            state.copy(
-                language = next,
-                aiMessages = updatedAi,
-                statusToast = strings.languageSwitchedToast
-            )
         }
     }
 
@@ -170,13 +156,16 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
     fun toggleBatterySaver() {
         val next = !_uiState.value.batterySaver
         prefs.setBatterySaver(next)
-        val strings = UiStrings.get(_uiState.value.language)
         _uiState.update {
             it.copy(
                 batterySaver = next,
-                statusToast = if (next) strings.batterySaverOnToast else strings.liveCosmosToast
+                statusToast = if (next) "Battery Saver ON · Starfield paused" else "Live Deep Universe Active ✦"
             )
         }
+    }
+
+    fun showToast(message: String) {
+        _uiState.update { it.copy(statusToast = message) }
     }
 
     fun clearToast() {
@@ -185,6 +174,21 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
 
     fun setAboutDialogVisible(visible: Boolean) {
         _uiState.update { it.copy(showAboutDialog = visible) }
+    }
+
+    fun setLibraryMode(mode: ContentMode) {
+        prefs.saveLibraryMode(mode)
+        _uiState.update { it.copy(libraryMode = mode) }
+    }
+
+    fun setGalleryMode(mode: ContentMode) {
+        prefs.saveGalleryMode(mode)
+        _uiState.update { it.copy(galleryMode = mode) }
+    }
+
+    fun setAboutLang(lang: AboutLang) {
+        prefs.saveAboutLang(lang)
+        _uiState.update { it.copy(aboutLang = lang) }
     }
 
     fun hydrateFromCloud() {
@@ -220,11 +224,11 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
 
     private fun mergeEssays(cloud: List<Essay>, local: List<Essay>): List<Essay> {
         val seenIds = cloud.map { it.id }.toHashSet()
-        val seenTitles = cloud.map { it.titleEn.lowercase().trim() }.toHashSet()
+        val seenTitles = cloud.map { it.titleDefault.lowercase().trim() }.toHashSet()
         return cloud + local.filter {
             it.id !in seenIds &&
-                it.titleEn.lowercase().trim() !in seenTitles &&
-                it.titleHi.lowercase().trim() !in seenTitles
+                it.titleDefault.lowercase().trim() !in seenTitles &&
+                it.titleEn.lowercase().trim() !in seenTitles
         }
     }
 
@@ -235,9 +239,11 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
 
     private fun mergeGallery(cloud: List<GalleryArtifact>, local: List<GalleryArtifact>): List<GalleryArtifact> {
         val seenIds = cloud.map { it.id }.toHashSet()
-        val seenTitles = cloud.map { it.titleEn.lowercase().trim() }.toHashSet()
+        val seenTitles = cloud.map { it.titleDefault.lowercase().trim() }.toHashSet()
         return cloud + local.filter {
-            it.id !in seenIds && it.titleEn.lowercase().trim() !in seenTitles
+            it.id !in seenIds &&
+                it.titleDefault.lowercase().trim() !in seenTitles &&
+                it.titleEn.lowercase().trim() !in seenTitles
         }
     }
 
@@ -268,11 +274,10 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
             true
         }
         prefs.saveBookmarks(current)
-        val strings = UiStrings.get(_uiState.value.language)
         _uiState.update {
             it.copy(
                 bookmarkedIds = current,
-                statusToast = if (added) strings.bookmarkAddedToast else strings.bookmarkRemovedToast
+                statusToast = if (added) "Saved to Bookmarks ★" else "Removed from Bookmarks"
             )
         }
     }
@@ -292,9 +297,7 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
         prefs.saveEssayProgress(essayId, pct, pageIndex)
         val updated = prefs.getEssayProgress(essayId)
         _uiState.update { state ->
-            state.copy(
-                essayProgress = state.essayProgress + (essayId to updated)
-            )
+            state.copy(essayProgress = state.essayProgress + (essayId to updated))
         }
     }
 
@@ -357,8 +360,6 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
         val trimmed = question.trim()
         if (trimmed.isBlank()) return
 
-        val lang = _uiState.value.language
-        val strings = UiStrings.get(lang)
         val userMsg = AiMessage(
             id = "u-${System.currentTimeMillis()}",
             isUser = true,
@@ -368,7 +369,7 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
         val thinkingMsg = AiMessage(
             id = thinkingId,
             isUser = false,
-            text = strings.aiSynthesizing,
+            text = "Searching archive & synthesizing…",
             isThinking = true
         )
 
@@ -381,7 +382,7 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
 
         viewModelScope.launch {
             val liveReply = repo.queryAftabAi(trimmed, currentMode, cited)
-            val finalText = liveReply ?: buildLocalFallbackReply(currentMode, cited, lang)
+            val finalText = liveReply ?: buildLocalFallbackReply(currentMode, cited)
 
             _uiState.update { state ->
                 val updatedList = state.aiMessages.map { msg ->
@@ -408,8 +409,8 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
         return _uiState.value.essays
             .filter { it.aiApproved }
             .mapNotNull { essay ->
-                val titleHay = "${essay.titleEn} ${essay.titleHi}".lowercase()
-                val hay = "${essay.titleEn} ${essay.titleHi} ${essay.summaryEn} ${essay.summaryHi} ${essay.bodyEn} ${essay.bodyHi} ${essay.category} ${essay.references}".lowercase()
+                val titleHay = "${essay.titleDefault} ${essay.titleEn} ${essay.titleHi}".lowercase()
+                val hay = "${essay.titleDefault} ${essay.titleEn} ${essay.titleHi} ${essay.summaryDefault} ${essay.bodyDefault} ${essay.bodyEn} ${essay.category} ${essay.references}".lowercase()
                 var score = 0
                 for (tok in tokens) {
                     if (titleHay.contains(tok)) score += 4
@@ -422,33 +423,24 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
             .map { it.first }
     }
 
-    private fun buildLocalFallbackReply(mode: AiMode, sources: List<Essay>, lang: AppLanguage): String {
+    private fun buildLocalFallbackReply(mode: AiMode, sources: List<Essay>): String {
         return if (mode == AiMode.AFTAB_MIND) {
             if (sources.isEmpty()) {
-                if (lang == AppLanguage.HI) {
-                    "इस विषय पर आफ़ताब का दस्तावेज़ी विचार अभी अभिलेख में उपलब्ध नहीं है। सार्वभौमिक विज्ञान या दर्शन के लिए 'ज्ञान की खोज' मोड चुनें।"
-                } else {
-                    "Aftab's documented view on this topic is not yet in the archive. Switch to 'Explore Knowledge' for universal science and philosophy."
-                }
+                "Is topic par Aftab ka documented opinion abhi archive mein available nahi hai. \"Explore Knowledge\" switch karke universal science ya philosophy poochh sakte ho."
             } else {
                 val top = sources.first()
-                val excerpt = top.body(lang).split(Regex("\\n+")).take(2).joinToString("\n\n")
-                val prefix = if (lang == AppLanguage.HI) "आफ़ताब के अभिलेख से" else "From Aftab's Archive"
-                "$prefix (${top.status}):\n\n$excerpt"
+                val excerpt = top.bodyDefault.split(Regex("\\n+")).take(2).joinToString("\n\n")
+                "Aftab ke Archive se (${top.status}):\n\n$excerpt"
             }
         } else {
             if (sources.isNotEmpty()) {
                 val top = sources.first()
-                val paras = top.body(lang).split(Regex("\\n+")).filter { it.isNotBlank() }
+                val paras = top.bodyDefault.split(Regex("\\n+")).filter { it.isNotBlank() }
                 val first = paras.firstOrNull().orEmpty()
                 val last = paras.lastOrNull().orEmpty()
-                "$first\n\n— ${top.title(lang)}\n$last"
+                "$first\n\n— ${top.titleDefault}\n$last"
             } else {
-                if (lang == AppLanguage.HI) {
-                    "यह एक गहरा प्रश्न है। लाइब्रेरी में ब्रह्मांड विज्ञान, क्वांटम भौतिकी, अज्ञेयवाद और न्यूरोसाइंस के 50 निबंध पढ़कर शुरुआत कर सकते हैं।"
-                } else {
-                    "That is a deep inquiry. Explore the 50 essays across Cosmology, Quantum Physics, Agnosticism, and Neuroscience in the Library."
-                }
+                "Yeh ek gehra sawaal hai. Is specific topic par abhi archive mein direct entry nahi hai — Library mein Cosmology, Quantum Physics, Agnosticism, Nihilism aur Neuroscience ke 50 essays padh kar shuruaat kar sakte ho."
             }
         }
     }
@@ -467,11 +459,10 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
     fun submitAuth(name: String, email: String, password: String) {
         val cleanEmail = email.trim()
         val cleanName = name.trim()
-        val strings = UiStrings.get(_uiState.value.language)
         if (cleanEmail.isBlank() || password.length < 6) {
             _uiState.update {
                 it.copy(
-                    authMessage = strings.connectValidationErr,
+                    authMessage = "Valid email aur minimum 6 characters ka password daalein.",
                     authIsError = true
                 )
             }
@@ -540,7 +531,6 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
 
     fun refreshChatMessages(showSyncedToast: Boolean = false) {
         val session = _uiState.value.userSession ?: return
-        val strings = UiStrings.get(_uiState.value.language)
         viewModelScope.launch {
             _uiState.update { it.copy(chatLoading = true) }
             var res = repo.fetchChatMessages(session.userId, session.accessToken)
@@ -568,7 +558,7 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
                     it.copy(
                         chatLoading = false,
                         chatMessages = msgs,
-                        statusToast = if (showSyncedToast) strings.chatSyncedToast else it.statusToast
+                        statusToast = if (showSyncedToast) "Chat synced ✓" else it.statusToast
                     )
                 }
             }.onFailure {

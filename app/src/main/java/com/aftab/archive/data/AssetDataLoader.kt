@@ -15,18 +15,21 @@ object AssetDataLoader {
                     add(
                         Essay(
                             id = o.safeStr("id"),
-                            titleEn = o.safeStr("titleEn"),
-                            titleHi = o.safeStr("titleHi"),
                             category = o.safeStr("category"),
                             status = o.safeStr("status", "Personal perspective"),
                             author = o.safeStr("author", "Aftab Khan"),
                             date = o.safeStr("date"),
-                            readTimeEn = o.safeStr("readTimeEn", "5 min read"),
-                            readTimeHi = o.safeStr("readTimeHi", "5 मिनट"),
-                            summaryEn = o.safeStr("summaryEn"),
-                            summaryHi = o.safeStr("summaryHi"),
+                            readTime = o.safeStr("readTime", "5 min read"),
                             references = o.safeStr("references"),
+                            credit = o.safeStr("credit"),
+                            titleDefault = o.safeStr("titleDefault"),
+                            summaryDefault = o.safeStr("summaryDefault"),
+                            bodyDefault = o.safeStr("bodyDefault"),
+                            titleEn = o.safeStr("titleEn"),
+                            summaryEn = o.safeStr("summaryEn"),
                             bodyEn = o.safeStr("bodyEn"),
+                            titleHi = o.safeStr("titleHi"),
+                            summaryHi = o.safeStr("summaryHi"),
                             bodyHi = o.safeStr("bodyHi"),
                             isUniversal = o.optBoolean("isUniversal", false),
                             aiApproved = !o.has("aiApproved") || o.optBoolean("aiApproved", true),
@@ -36,7 +39,7 @@ object AssetDataLoader {
                 }
             }
         }.getOrElse {
-            StarterData.fallbackEssays
+            emptyList()
         }
     }
 
@@ -50,23 +53,26 @@ object AssetDataLoader {
                     add(
                         GalleryArtifact(
                             id = o.safeStr("id"),
-                            titleEn = o.safeStr("titleEn"),
-                            titleHi = o.safeStr("titleHi"),
                             category = o.safeStr("category", "Cosmology"),
-                            descEn = o.safeStr("descEn"),
-                            descHi = o.safeStr("descHi"),
-                            factEn = o.safeStr("factEn"),
-                            factHi = o.safeStr("factHi"),
                             credit = o.safeStr("credit", "The Aftab Archive"),
                             imageUrl = o.safeStr("imageUrl").takeIf { it.isNotBlank() },
                             artType = o.safeStr("artType", "deepfield"),
+                            titleDefault = o.safeStr("titleDefault"),
+                            descDefault = o.safeStr("descDefault"),
+                            factDefault = o.safeStr("factDefault"),
+                            titleEn = o.safeStr("titleEn"),
+                            descEn = o.safeStr("descEn"),
+                            factEn = o.safeStr("factEn"),
+                            titleHi = o.safeStr("titleHi"),
+                            descHi = o.safeStr("descHi"),
+                            factHi = o.safeStr("factHi"),
                             isFromCloud = false
                         )
                     )
                 }
             }
         }.getOrElse {
-            StarterData.fallbackGallery
+            emptyList()
         }
     }
 

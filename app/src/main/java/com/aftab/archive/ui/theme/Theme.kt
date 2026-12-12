@@ -11,20 +11,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 object CosmicColors {
-    val DeepObsidian = Color(0xFF070403)
+    val DeepObsidian = Color(0xFF070504)
     val Background = Color(0xFF0B0806)
-    val Surface = Color(0xFF16100C)
-    val SurfaceElevated = Color(0xFF1F1610)
+    val Surface = Color(0xC8140E0A) // Translucent glass obsidian so live cosmos breathes behind cards
+    val SurfaceSolid = Color(0xFF16100C)
+    val SurfaceElevated = Color(0xD61F150E)
     val Ink = Color(0xFFF1E9DC)
     val Muted = Color(0xFFA89F90)
     val Gold = Color(0xFFE3AC72)
-    val GoldBright = Color(0xFFF6CC94)
+    val GoldBright = Color(0xFFF3C78E)
     val IvoryGold = Color(0xFFFFF6DF)
     val AntiqueBronze = Color(0xFFB8692E)
     val Copper = Color(0xFFC8743A)
     val DeepCopper = Color(0xFF4A2410)
-    val BorderSubtle = Color(0x33E3AC72)
-    val BorderMuted = Color(0x26A89F90)
+    val BorderSubtle = Color(0x3BF3C78E)
+    val BorderMuted = Color(0x28A89F90)
     val ParchmentBg = Color(0xFFF3E7CE)
     val ParchmentInk = Color(0xFF281B10)
     val ParchmentMuted = Color(0xFF6B5540)

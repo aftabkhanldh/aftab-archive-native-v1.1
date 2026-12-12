@@ -20,97 +20,44 @@ object StarterData {
         "Speculation"
     )
 
+    val heroQuestions = listOf(
+        "Big Bang se pehle kya tha, ya \"pehle\" ka matlab hi nahi?",
+        "Kya free will sach mein exist karta hai?",
+        "Kya Ishwar ek hakikat hai ya insaani kalpana ka sahara?",
+        "Kya consciousness dimaag ki paidaaish hai ya universe ka niyam?",
+        "Nihilism ke baad insaan apna matlab khud kaise banata hai?"
+    )
+
+    val aiSuggestions = listOf(
+        "What is nihilism?",
+        "Aftab God ke existence par kya sochte hain?",
+        "Big Bang se pehle kya tha?",
+        "Explain quantum observer paradox",
+        "Does free will really exist?"
+    )
+
     val galleryCategories = listOf(
         "All",
         "Cosmology",
         "Quantum Physics",
+        "God & Philosophy",
         "Neuroscience",
         "Evolution & Life",
-        "God & Philosophy",
-        "AI & Consciousness"
+        "AI & Future",
+        "Psychology"
     )
 
     val books = listOf(
-        BookRef(
-            title = "A Brief History of Time",
-            author = "Stephen Hawking",
-            domainEn = "Cosmology",
-            domainHi = "ब्रह्मांड विज्ञान",
-            noteEn = "The timeless gateway to spacetime, black holes, entropy, and the no-boundary universe.",
-            noteHi = "स्पेसटाइम, ब्लैक होल, एन्ट्रॉपी और 'नो-बाउंड्री' ब्रह्मांड को समझने की कालजयी पुस्तक।"
-        ),
-        BookRef(
-            title = "Cosmos",
-            author = "Carl Sagan",
-            domainEn = "Science & Wonder",
-            domainHi = "विज्ञान व विस्मय",
-            noteEn = "Seeing science not as dry formulas, but as deep humility and poetry before the cosmos.",
-            noteHi = "विज्ञान को केवल सूत्रों नहीं, बल्कि ब्रह्मांड के प्रति गहरी विनम्रता और कविता की तरह देखने की किताब।"
-        ),
-        BookRef(
-            title = "The Myth of Sisyphus",
-            author = "Albert Camus",
-            domainEn = "Existentialism",
-            domainHi = "अस्तित्ववाद",
-            noteEn = "A manifesto for living with lucidity and defiance inside a silent, absurd universe.",
-            noteHi = "बेतुके (Absurd) ब्रह्मांड में बिना झूठे सहारों के साहस और जागरूकता के साथ जीने का घोषणापत्र।"
-        ),
-        BookRef(
-            title = "Thinking, Fast and Slow",
-            author = "Daniel Kahneman",
-            domainEn = "Human Psychology",
-            domainHi = "मानव मनोविज्ञान",
-            noteEn = "Exposing the hidden cognitive shortcuts and biases between System 1 and System 2 thinking.",
-            noteHi = "मानव मस्तिष्क के System 1 और System 2 पूर्वाग्रहों को उजागर करने वाला मौलिक शोध।"
-        ),
-        BookRef(
-            title = "The Demon-Haunted World",
-            author = "Carl Sagan",
-            domainEn = "Skepticism & Logic",
-            domainHi = "संशयवाद व तर्क",
-            noteEn = "A candle in the dark — choosing evidence, falsifiability, and critical inquiry over blind dogma.",
-            noteHi = "अंधविश्वास के बजाय प्रमाण, तर्क और आलोचनात्मक सोच को चुनने का मार्गदर्शक।"
-        ),
-        BookRef(
-            title = "Determined & Behave",
-            author = "Robert Sapolsky",
-            domainEn = "Neurobiology",
-            domainHi = "न्यूरोबायोलॉजी",
-            noteEn = "How biology, hormones, history, and neural wiring shape every human choice down to the millisecond.",
-            noteHi = "कैसे जीवविज्ञान, जीन और न्यूरल वायरिंग इंसान के हर निर्णय को सेकंडों पहले आकार देते हैं।"
-        ),
-        BookRef(
-            title = "The Order of Time",
-            author = "Carlo Rovelli",
-            domainEn = "Quantum Physics",
-            domainHi = "क्वांटम भौतिकी",
-            noteEn = "Why time is not a universal ticking clock — and how causality melts at the quantum scale.",
-            noteHi = "समय कोई सार्वभौमिक घड़ी नहीं है — क्वांटम स्तर पर समय की संरचना कैसे पिघल जाती है।"
-        ),
-        BookRef(
-            title = "Sapiens",
-            author = "Yuval Noah Harari",
-            domainEn = "Evolution & History",
-            domainHi = "विकासवाद व इतिहास",
-            noteEn = "How shared fictions, evolutionary wiring, and curiosity lifted Homo sapiens across the planet.",
-            noteHi = "कैसे साझा कहानियों, विकासवाद और जिज्ञासा ने होमो सेपियन्स को पृथ्वी पर सबसे प्रभावशाली प्रजाति बनाया।"
-        ),
-        BookRef(
-            title = "Ethics",
-            author = "Baruch Spinoza",
-            domainEn = "Philosophy & Nature",
-            domainHi = "दर्शन व प्रकृति",
-            noteEn = "Deus sive Natura — reality itself as one unified, lawful substance without anthropomorphic myths.",
-            noteHi = "ईश्वर और प्रकृति की एकता — जहाँ ब्रह्मांड के नियम ही परम यथार्थ हैं।"
-        ),
-        BookRef(
-            title = "Superintelligence",
-            author = "Nick Bostrom",
-            domainEn = "Artificial Intelligence",
-            domainHi = "कृत्रिम बुद्धिमत्ता (AI)",
-            noteEn = "Recursive self-improvement, the alignment problem, and humanity's long-term technological horizon.",
-            noteHi = "AGI, एलाइनमेंट समस्या और मानवता के दीर्घकालिक भविष्य का गहरा विश्लेषण।"
-        )
+        BookRef("A Brief History of Time", "Stephen Hawking", "Cosmology", "Spacetime, black holes, entropy aur \"no-boundary\" universe ko samajhne ka timeless gateway."),
+        BookRef("Cosmos", "Carl Sagan", "Science & Wonder", "Science ko sirf formulas nahi, brahmaand ke prati gehri humility aur poetry ki tarah dekhne ki kitaab."),
+        BookRef("The Myth of Sisyphus", "Albert Camus", "Existentialism", "Absurd universe mein bina jhoothe saharon ke himmat aur khushi ke saath jeene ka manifesto."),
+        BookRef("Thinking, Fast and Slow", "Daniel Kahneman", "Human Psychology", "Insaani dimaag ke System 1 aur System 2 biases ko expose karne wali fundamental research."),
+        BookRef("The Demon-Haunted World", "Carl Sagan", "Skepticism & Logic", "Baloney Detection Kit — blind faith ke bajaye evidence aur critical thinking ka candle."),
+        BookRef("Free Will", "Sam Harris", "Neuroscience", "Conscious choice, thoughts ke origin aur moral responsibility par sharp philosophical inquiry."),
+        BookRef("The Order of Time", "Carlo Rovelli", "Quantum Physics", "Time koi universal ghadi nahi hai — quantum level par samay ka structure kaise pighal jaata hai."),
+        BookRef("Superintelligence", "Nick Bostrom", "Artificial Intelligence", "AGI, recursive self-improvement aur humanity ke long-term alignment challenges ka deep analysis."),
+        BookRef("Behave", "Robert Sapolsky", "Neuroscience & Evolution", "Ek insaani action se ek second pehle ke neurons se lekar laakhon saal purane evolution tak ka poora hisaab."),
+        BookRef("Sapiens", "Yuval Noah Harari", "Evolution & History", "Shared fictions, myths aur bhasha ne kaise Homo sapiens ko dharti ka sabse prabhavshali species banaya.")
     )
 
     val voiceEpisodes = listOf(
@@ -158,7 +105,4 @@ Agnosticism ka matlab yeh nahi ki dil patthar ho gaya hai. Iska matlab hai ki tu
 Aaj bhi wahi purana software hamare andar chal raha hai — biases, tribalism, confirmation bias. Jab hum apni hi thinking ko debug karna shuru karte hain, tab asli growth shuru hoti hai."""
         )
     )
-
-    val fallbackEssays = emptyList<Essay>()
-    val fallbackGallery = emptyList<GalleryArtifact>()
 }

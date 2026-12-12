@@ -27,7 +27,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -58,22 +57,20 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
-import com.aftab.archive.data.AppLanguage
+import com.aftab.archive.data.ContentMode
 import com.aftab.archive.data.GalleryArtifact
-import com.aftab.archive.data.LocalizedUi
 import com.aftab.archive.data.StarterData
-import com.aftab.archive.data.UiStrings
 import com.aftab.archive.ui.components.CosmicArtifactArtwork
 import com.aftab.archive.ui.theme.CosmicColors
 import kotlinx.coroutines.launch
 
 @Composable
 fun GalleryScreen(
-    ui: LocalizedUi,
-    language: AppLanguage,
+    contentMode: ContentMode,
     items: List<GalleryArtifact>,
     query: String,
     selectedCategory: String,
+    onModeChange: (ContentMode) -> Unit,
     onQueryChange: (String) -> Unit,
     onCategoryChange: (String) -> Unit,
     onOpenItem: (GalleryArtifact) -> Unit
@@ -83,10 +80,11 @@ fun GalleryScreen(
         items.filter { item ->
             val catOk = selectedCategory == "All" || item.category.equals(selectedCategory, ignoreCase = true)
             val qOk = q.isBlank() ||
+                item.titleDefault.lowercase().contains(q) ||
                 item.titleEn.lowercase().contains(q) ||
                 item.titleHi.lowercase().contains(q) ||
-                item.descEn.lowercase().contains(q) ||
-                item.descHi.lowercase().contains(q) ||
+                item.descDefault.lowercase().contains(q) ||
+                item.factDefault.lowercase().contains(q) ||
                 item.factEn.lowercase().contains(q) ||
                 item.factHi.lowercase().contains(q) ||
                 item.category.lowercase().contains(q)
@@ -110,12 +108,12 @@ fun GalleryScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = ui.galKicker,
+                            text = "02 / VISUAL ARCHIVE",
                             style = MaterialTheme.typography.labelSmall,
                             color = CosmicColors.Gold
                         )
                         Text(
-                            text = ui.galHeading,
+                            text = "Cosmos, Mind & Existence",
                             style = MaterialTheme.typography.headlineMedium,
                             color = CosmicColors.Ink
                         )
@@ -126,7 +124,7 @@ fun GalleryScreen(
                         border = BorderStroke(1.dp, CosmicColors.BorderSubtle)
                     ) {
                         Text(
-                            text = "${filtered.size} ${ui.galArtifactsUnit}",
+                            text = "${filtered.size} Artifacts",
                             style = MaterialTheme.typography.labelSmall,
                             color = CosmicColors.GoldBright,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
@@ -137,9 +135,17 @@ fun GalleryScreen(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = ui.galLead,
+                    text = "Deep space singularities, quantum paradoxes, evolution, God & existential philosophy, aur human neuroscience ke 100 curated visual artifacts — har ek apne Universal Fact ke saath.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = CosmicColors.Muted
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // 3-Mode Language Switcher: Default | English | हिन्दी
+                ThreeModeSwitcher(
+                    activeMode = contentMode,
+                    onModeChange = onModeChange
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -150,7 +156,7 @@ fun GalleryScreen(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     placeholder = {
-                        Text(ui.galSearchHint, color = CosmicColors.Muted, fontSize = 13.sp)
+                        Text("Filter 100 artifacts — Black Hole, Sisyphus, DNA, Neurons…", color = CosmicColors.Muted, fontSize = 13.sp)
                     },
                     leadingIcon = {
                         Icon(Icons.Outlined.Search, contentDescription = null, tint = CosmicColors.Gold)
@@ -176,7 +182,7 @@ fun GalleryScreen(
                 ) {
                     StarterData.galleryCategories.forEach { cat ->
                         FilterPill(
-                            label = UiStrings.localizeCategory(cat, language),
+                            label = cat,
                             selected = cat == selectedCategory,
                             onClick = { onCategoryChange(cat) }
                         )
@@ -192,7 +198,7 @@ fun GalleryScreen(
                     .clip(RoundedCornerShape(16.dp))
                     .clickable { onOpenItem(artifact) },
                 shape = RoundedCornerShape(16.dp),
-                color = CosmicColors.Surface.copy(alpha = 0.94f),
+                color = CosmicColors.Surface,
                 border = BorderStroke(1.dp, CosmicColors.BorderSubtle)
             ) {
                 Column {
@@ -209,7 +215,7 @@ fun GalleryScreen(
                         if (!artifact.imageUrl.isNullOrBlank()) {
                             AsyncImage(
                                 model = artifact.imageUrl,
-                                contentDescription = artifact.title(language),
+                                contentDescription = artifact.title(contentMode),
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
                             )
@@ -218,7 +224,7 @@ fun GalleryScreen(
 
                     Column(modifier = Modifier.padding(11.dp)) {
                         Text(
-                            text = UiStrings.localizeCategory(artifact.category, language).uppercase(),
+                            text = artifact.category.uppercase(),
                             style = MaterialTheme.typography.labelSmall,
                             color = CosmicColors.Gold,
                             maxLines = 1,
@@ -226,7 +232,7 @@ fun GalleryScreen(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = artifact.title(language),
+                            text = artifact.title(contentMode),
                             fontFamily = FontFamily.Serif,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 13.sp,
@@ -235,7 +241,7 @@ fun GalleryScreen(
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
-                        val fact = artifact.fact(language)
+                        val fact = artifact.fact(contentMode)
                         if (fact.isNotBlank()) {
                             Spacer(modifier = Modifier.height(5.dp))
                             Text(
@@ -257,10 +263,10 @@ fun GalleryScreen(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun GalleryLightboxDialog(
-    ui: LocalizedUi,
-    language: AppLanguage,
+    contentMode: ContentMode,
     allItems: List<GalleryArtifact>,
     initialItem: GalleryArtifact,
+    onModeChange: (ContentMode) -> Unit,
     onDismiss: () -> Unit
 ) {
     val startIndex = remember(initialItem.id, allItems) {
@@ -282,12 +288,11 @@ fun GalleryLightboxDialog(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(CosmicColors.Background.copy(alpha = 0.96f))
+                .background(CosmicColors.DeepObsidian.copy(alpha = 0.96f))
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(vertical = 10.dp)
+                .padding(vertical = 8.dp)
         ) {
-            // Top bar with counter (e.g. 14 / 100) and close button
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -298,7 +303,7 @@ fun GalleryLightboxDialog(
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = CosmicColors.SurfaceElevated,
-                    border = BorderStroke(1.dp, CosmicColors.Gold.copy(alpha = 0.4f))
+                    border = BorderStroke(1.dp, CosmicColors.Gold.copy(alpha = 0.45f))
                 ) {
                     Text(
                         text = "${pagerState.currentPage + 1} / ${allItems.size}",
@@ -307,6 +312,12 @@ fun GalleryLightboxDialog(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                     )
                 }
+
+                ThreeModeSwitcher(
+                    activeMode = contentMode,
+                    onModeChange = onModeChange,
+                    modifier = Modifier.width(205.dp)
+                )
 
                 IconButton(onClick = onDismiss) {
                     Icon(Icons.Outlined.Close, contentDescription = "Close", tint = CosmicColors.Ink)
@@ -325,7 +336,7 @@ fun GalleryLightboxDialog(
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     shape = RoundedCornerShape(22.dp),
-                    color = CosmicColors.Surface,
+                    color = CosmicColors.SurfaceSolid,
                     border = BorderStroke(1.dp, CosmicColors.Gold.copy(alpha = 0.45f))
                 ) {
                     Column(
@@ -334,7 +345,7 @@ fun GalleryLightboxDialog(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .aspectRatio(1.15f)
+                                .aspectRatio(1.18f)
                         ) {
                             CosmicArtifactArtwork(
                                 artType = item.artType,
@@ -344,7 +355,7 @@ fun GalleryLightboxDialog(
                             if (!item.imageUrl.isNullOrBlank()) {
                                 AsyncImage(
                                     model = item.imageUrl,
-                                    contentDescription = item.title(language),
+                                    contentDescription = item.title(contentMode),
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()
                                 )
@@ -353,17 +364,17 @@ fun GalleryLightboxDialog(
 
                         Column(modifier = Modifier.padding(18.dp)) {
                             Text(
-                                text = UiStrings.localizeCategory(item.category, language).uppercase(),
+                                text = item.category.uppercase(),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = CosmicColors.Gold
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = item.title(language),
+                                text = item.title(contentMode),
                                 style = MaterialTheme.typography.headlineMedium,
                                 color = CosmicColors.Ink
                             )
-                            val desc = item.desc(language)
+                            val desc = item.desc(contentMode)
                             if (desc.isNotBlank()) {
                                 Spacer(modifier = Modifier.height(10.dp))
                                 Text(
@@ -373,14 +384,13 @@ fun GalleryLightboxDialog(
                                 )
                             }
 
-                            // Highlighted Universal Fact Callout Card
-                            val fact = item.fact(language)
+                            val fact = item.fact(contentMode)
                             if (fact.isNotBlank()) {
                                 Spacer(modifier = Modifier.height(14.dp))
                                 Surface(
                                     shape = RoundedCornerShape(16.dp),
-                                    color = CosmicColors.Gold.copy(alpha = 0.11f),
-                                    border = BorderStroke(1.dp, CosmicColors.Gold.copy(alpha = 0.5f))
+                                    color = CosmicColors.Gold.copy(alpha = 0.12f),
+                                    border = BorderStroke(1.dp, CosmicColors.Gold.copy(alpha = 0.55f))
                                 ) {
                                     Column(modifier = Modifier.padding(14.dp)) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -392,7 +402,7 @@ fun GalleryLightboxDialog(
                                             )
                                             Spacer(modifier = Modifier.width(6.dp))
                                             Text(
-                                                text = ui.galUniversalFactHeading,
+                                                text = if (contentMode == ContentMode.HI) "✦ अद्भुत तथ्य · UNIVERSAL FACT" else "✦ UNIVERSAL FACT",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = CosmicColors.GoldBright
                                             )
@@ -422,7 +432,6 @@ fun GalleryLightboxDialog(
                 }
             }
 
-            // Prev / Next Controls
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -446,18 +455,24 @@ fun GalleryLightboxDialog(
                     ) {
                         Icon(
                             Icons.Outlined.ChevronLeft,
-                            contentDescription = ui.galPrevLabel,
+                            contentDescription = "Prev",
                             tint = if (pagerState.currentPage > 0) CosmicColors.GoldBright else CosmicColors.Muted,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = ui.galPrevLabel,
+                            text = "Prev",
                             fontSize = 12.5.sp,
                             color = if (pagerState.currentPage > 0) CosmicColors.Ink else CosmicColors.Muted
                         )
                     }
                 }
+
+                Text(
+                    text = "Swipe ⇄",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = CosmicColors.Muted
+                )
 
                 Surface(
                     modifier = Modifier
@@ -474,14 +489,14 @@ fun GalleryLightboxDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = ui.galNextLabel,
+                            text = "Next",
                             fontSize = 12.5.sp,
                             color = if (pagerState.currentPage < allItems.lastIndex) CosmicColors.Ink else CosmicColors.Muted
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Icon(
                             Icons.Outlined.ChevronRight,
-                            contentDescription = ui.galNextLabel,
+                            contentDescription = "Next",
                             tint = if (pagerState.currentPage < allItems.lastIndex) CosmicColors.GoldBright else CosmicColors.Muted,
                             modifier = Modifier.size(18.dp)
                         )

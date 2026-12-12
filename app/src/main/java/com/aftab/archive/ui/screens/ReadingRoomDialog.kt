@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -55,25 +56,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.aftab.archive.data.AppLanguage
+import com.aftab.archive.data.ContentMode
 import com.aftab.archive.data.Essay
 import com.aftab.archive.data.EssayProgress
-import com.aftab.archive.data.LocalizedUi
 import com.aftab.archive.data.ReaderTheme
-import com.aftab.archive.data.UiStrings
 import com.aftab.archive.ui.theme.CosmicColors
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ReadingRoomDialog(
-    ui: LocalizedUi,
-    language: AppLanguage,
+    contentMode: ContentMode,
     essay: Essay,
     initialProgress: EssayProgress?,
     readerTheme: ReaderTheme,
     fontSizeSp: Float,
     isBookmarked: Boolean,
+    onModeChange: (ContentMode) -> Unit,
     onProgressChanged: (pageIndex: Int, totalPages: Int) -> Unit,
     onToggleBookmark: () -> Unit,
     onToggleTheme: () -> Unit,
@@ -82,18 +81,18 @@ fun ReadingRoomDialog(
     onDismiss: () -> Unit
 ) {
     val isParchment = readerTheme == ReaderTheme.ANCIENT_PARCHMENT
-    val roomBg = if (isParchment) Color(0xFF1A120B) else CosmicColors.Background
+    val roomBg = if (isParchment) Color(0xFF1A120B) else CosmicColors.DeepObsidian
     val pageBg = if (isParchment) CosmicColors.ParchmentBg else CosmicColors.DarkInkBg
     val pageInk = if (isParchment) CosmicColors.ParchmentInk else CosmicColors.DarkInkText
     val pageMuted = if (isParchment) CosmicColors.ParchmentMuted else CosmicColors.Muted
     val pageAccent = if (isParchment) CosmicColors.Copper else CosmicColors.Gold
     val pageBorder = if (isParchment) Color(0xFFD5BE96) else CosmicColors.BorderSubtle
 
-    val essayTitle = essay.title(language)
-    val essaySummary = essay.summary(language)
-    val essayBody = essay.body(language)
+    val essayTitle = essay.title(contentMode)
+    val essaySummary = essay.summary(contentMode)
+    val essayBody = essay.body(contentMode)
 
-    val pages = remember(essay.id, language, essayBody, fontSizeSp) {
+    val pages = remember(essay.id, contentMode, essayBody, fontSizeSp) {
         paginateEssay(essayBody, fontSizeSp)
     }
 
@@ -129,7 +128,7 @@ fun ReadingRoomDialog(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -177,15 +176,27 @@ fun ReadingRoomDialog(
                 }
             }
 
-            // Theme Indicator Strip
-            Text(
-                text = if (isParchment) ui.readerParchmentLabel else ui.readerDarkInkLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = CosmicColors.Gold.copy(alpha = 0.8f),
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            )
+            // Synced 3-Mode Reading Language Switcher + Theme Indicator
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = if (isParchment) "ANCIENT PARCHMENT" else "DARK INK",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = CosmicColors.Gold.copy(alpha = 0.85f)
+                )
+                ThreeModeSwitcher(
+                    activeMode = contentMode,
+                    onModeChange = onModeChange,
+                    modifier = Modifier.width(210.dp)
+                )
+            }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             // Book Stage with Swipeable HorizontalPager
             HorizontalPager(
@@ -193,7 +204,7 @@ fun ReadingRoomDialog(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp),
                 pageSpacing = 12.dp
             ) { pageIndex ->
                 Surface(
@@ -204,7 +215,6 @@ fun ReadingRoomDialog(
                     shadowElevation = 10.dp
                 ) {
                     Row(modifier = Modifier.fillMaxSize()) {
-                        // Subtle Book Spine Gradient on Left Edge
                         Box(
                             modifier = Modifier
                                 .width(10.dp)
@@ -227,16 +237,14 @@ fun ReadingRoomDialog(
                                 .padding(start = 14.dp, end = 20.dp, top = 22.dp, bottom = 22.dp)
                         ) {
                             if (pageIndex == 0) {
-                                val catLabel = UiStrings.localizeCategory(essay.category, language).uppercase()
-                                val statusLabel = UiStrings.localizeStatus(essay.status, language).uppercase()
                                 Text(
-                                    text = "$catLabel · $statusLabel",
+                                    text = "${essay.category.uppercase()} · ${essay.status.uppercase()}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = pageAccent
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = "${essay.author} · ${essay.date} · ${essay.readTime(language)}",
+                                    text = "${essay.author} · ${essay.date} · ${essay.readTime}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = pageMuted
                                 )
@@ -293,7 +301,7 @@ fun ReadingRoomDialog(
                                 if (essay.references.isNotBlank()) {
                                     Spacer(modifier = Modifier.height(6.dp))
                                     Text(
-                                        text = "${ui.referencesLabel}: ${essay.references}",
+                                        text = "References: ${essay.references}",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = pageMuted,
                                         fontSize = 12.sp
@@ -321,7 +329,7 @@ fun ReadingRoomDialog(
                             scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
                         },
                     shape = CircleShape,
-                    color = CosmicColors.Surface,
+                    color = CosmicColors.SurfaceSolid,
                     border = BorderStroke(1.dp, CosmicColors.BorderSubtle)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -340,7 +348,7 @@ fun ReadingRoomDialog(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "${ui.readerPagePrefix} ${pagerState.currentPage + 1} / ${pages.size} ($pct%)",
+                            text = "Page ${pagerState.currentPage + 1} / ${pages.size} ($pct%)",
                             style = MaterialTheme.typography.labelMedium,
                             color = CosmicColors.Ink
                         )
@@ -370,7 +378,7 @@ fun ReadingRoomDialog(
                             scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
                         },
                     shape = CircleShape,
-                    color = CosmicColors.Surface,
+                    color = CosmicColors.SurfaceSolid,
                     border = BorderStroke(1.dp, CosmicColors.BorderSubtle)
                 ) {
                     Box(contentAlignment = Alignment.Center) {

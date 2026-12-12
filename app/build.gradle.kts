@@ -11,8 +11,8 @@ android {
         applicationId = "com.aftab.archive"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.2"
+        versionCode = 3
+        versionName = "1.3"
 
         vectorDrawables {
             useSupportLibrary = true
