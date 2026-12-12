@@ -40,63 +40,108 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aftab.archive.data.AppLanguage
 import com.aftab.archive.data.ArchiveTab
+import com.aftab.archive.data.LocalizedUi
 import com.aftab.archive.ui.theme.CosmicColors
 
 @Composable
 fun ArchiveTopBar(
+    ui: LocalizedUi,
+    language: AppLanguage,
     batterySaver: Boolean,
+    onToggleLanguage: () -> Unit,
     onToggleBatterySaver: () -> Unit,
     onOpenAbout: () -> Unit,
     onLogoClick: () -> Unit
 ) {
     Surface(
-        color = CosmicColors.Background.copy(alpha = 0.86f)
+        color = CosmicColors.Background.copy(alpha = 0.88f)
     ) {
         Column {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(
                     modifier = Modifier
+                        .weight(1f)
                         .clip(RoundedCornerShape(12.dp))
                         .clickable { onLogoClick() }
                         .padding(vertical = 2.dp, horizontal = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AkBookEmblem(size = 38.dp, showDashedRing = true)
-                    Spacer(modifier = Modifier.width(10.dp))
+                    AkBookEmblem(size = 38.dp, showAstrolabeRing = true)
+                    Spacer(modifier = Modifier.width(9.dp))
                     Column {
                         Text(
-                            text = "The Aftab Archive",
+                            text = ui.appTitle,
                             fontFamily = FontFamily.Serif,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp,
+                            fontSize = 15.5.sp,
                             color = CosmicColors.Ink,
-                            maxLines = 1
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "INTELLECTUAL LEGACY",
+                            text = ui.appSubtitle,
                             style = MaterialTheme.typography.labelSmall,
                             color = CosmicColors.Gold.copy(alpha = 0.85f),
-                            letterSpacing = 1.4.sp
+                            letterSpacing = 1.1.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
 
+                Spacer(modifier = Modifier.width(6.dp))
+
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    // Instant Language Toggle: EN / हिं
+                    Surface(
+                        modifier = Modifier
+                            .height(34.dp)
+                            .clip(RoundedCornerShape(50))
+                            .clickable { onToggleLanguage() },
+                        shape = RoundedCornerShape(50),
+                        color = CosmicColors.SurfaceElevated,
+                        border = BorderStroke(1.dp, CosmicColors.Gold.copy(alpha = 0.45f))
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "EN",
+                                fontSize = 11.sp,
+                                fontWeight = if (language == AppLanguage.EN) FontWeight.Bold else FontWeight.Normal,
+                                color = if (language == AppLanguage.EN) CosmicColors.GoldBright else CosmicColors.Muted
+                            )
+                            Text(
+                                text = " / ",
+                                fontSize = 11.sp,
+                                color = CosmicColors.Muted.copy(alpha = 0.6f)
+                            )
+                            Text(
+                                text = "हिं",
+                                fontSize = 11.sp,
+                                fontWeight = if (language == AppLanguage.HI) FontWeight.Bold else FontWeight.Normal,
+                                color = if (language == AppLanguage.HI) CosmicColors.GoldBright else CosmicColors.Muted
+                            )
+                        }
+                    }
+
                     // Battery Saver Starfield Toggle
                     Surface(
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(34.dp)
                             .clip(CircleShape)
                             .clickable { onToggleBatterySaver() },
                         shape = CircleShape,
@@ -109,7 +154,7 @@ fun ArchiveTopBar(
                         Box(contentAlignment = Alignment.Center) {
                             Text(
                                 text = "✦",
-                                fontSize = 15.sp,
+                                fontSize = 14.sp,
                                 color = if (batterySaver) CosmicColors.Muted else CosmicColors.GoldBright
                             )
                         }
@@ -118,7 +163,7 @@ fun ArchiveTopBar(
                     // About AK button
                     Surface(
                         modifier = Modifier
-                            .height(36.dp)
+                            .height(34.dp)
                             .clip(RoundedCornerShape(50))
                             .clickable { onOpenAbout() },
                         shape = RoundedCornerShape(50),
@@ -127,7 +172,7 @@ fun ArchiveTopBar(
                     ) {
                         Box(
                             contentAlignment = Alignment.Center,
-                            modifier = Modifier.padding(horizontal = 12.dp)
+                            modifier = Modifier.padding(horizontal = 10.dp)
                         ) {
                             Text(
                                 text = "AK",
@@ -147,6 +192,7 @@ fun ArchiveTopBar(
 
 @Composable
 fun CosmicBottomNavBar(
+    ui: LocalizedUi,
     currentTab: ArchiveTab,
     onSelectTab: (ArchiveTab) -> Unit
 ) {
@@ -164,13 +210,13 @@ fun CosmicBottomNavBar(
             ) {
                 ArchiveTab.entries.forEach { tab ->
                     val selected = tab == currentTab
-                    val icon: ImageVector = when (tab) {
-                        ArchiveTab.HOME -> Icons.Outlined.Home
-                        ArchiveTab.LIBRARY -> Icons.Outlined.Book
-                        ArchiveTab.GALLERY -> Icons.Outlined.Collections
-                        ArchiveTab.VOICE -> Icons.Outlined.GraphicEq
-                        ArchiveTab.AI -> Icons.Outlined.AutoAwesome
-                        ArchiveTab.CONNECT -> Icons.Outlined.ChatBubbleOutline
+                    val (label, icon: ImageVector) = when (tab) {
+                        ArchiveTab.HOME -> ui.navHome to Icons.Outlined.Home
+                        ArchiveTab.LIBRARY -> ui.navLibrary to Icons.Outlined.Book
+                        ArchiveTab.GALLERY -> ui.navGallery to Icons.Outlined.Collections
+                        ArchiveTab.VOICE -> ui.navVoice to Icons.Outlined.GraphicEq
+                        ArchiveTab.AI -> ui.navAi to Icons.Outlined.AutoAwesome
+                        ArchiveTab.CONNECT -> ui.navConnect to Icons.Outlined.ChatBubbleOutline
                     }
 
                     Column(
@@ -186,13 +232,13 @@ fun CosmicBottomNavBar(
                     ) {
                         Icon(
                             imageVector = icon,
-                            contentDescription = tab.label,
+                            contentDescription = label,
                             tint = if (selected) CosmicColors.Gold else CosmicColors.Muted,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = tab.label,
+                            text = label,
                             fontSize = 10.sp,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                             color = if (selected) CosmicColors.GoldBright else CosmicColors.Muted,

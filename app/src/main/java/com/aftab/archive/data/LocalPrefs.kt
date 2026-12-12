@@ -17,6 +17,46 @@ class LocalPrefs(context: Context) {
         private const val KEY_READER_FONT_SIZE = "reader_font_size"
         private const val KEY_READER_THEME = "reader_theme"
         private const val KEY_BATTERY_SAVER = "battery_saver"
+        private const val KEY_LANGUAGE = "app_language"
+        private const val PREFIX_PROGRESS = "essay_progress_"
+        private const val PREFIX_LAST_PAGE = "essay_last_page_"
+    }
+
+    fun getLanguage(): AppLanguage {
+        val code = prefs.getString(KEY_LANGUAGE, AppLanguage.EN.code)
+        return if (code == AppLanguage.HI.code) AppLanguage.HI else AppLanguage.EN
+    }
+
+    fun saveLanguage(lang: AppLanguage) {
+        prefs.edit().putString(KEY_LANGUAGE, lang.code).apply()
+    }
+
+    fun getAllEssayProgress(essayIds: List<String>): Map<String, EssayProgress> {
+        val map = mutableMapOf<String, EssayProgress>()
+        for (id in essayIds) {
+            val pct = prefs.getInt(PREFIX_PROGRESS + id, 0)
+            val page = prefs.getInt(PREFIX_LAST_PAGE + id, 0)
+            if (pct > 0 || page > 0) {
+                map[id] = EssayProgress(percent = pct, lastPage = page)
+            }
+        }
+        return map
+    }
+
+    fun saveEssayProgress(essayId: String, percent: Int, lastPage: Int) {
+        val existingPct = prefs.getInt(PREFIX_PROGRESS + essayId, 0)
+        val clampedPct = maxOf(existingPct, percent.coerceIn(0, 100))
+        prefs.edit()
+            .putInt(PREFIX_PROGRESS + essayId, clampedPct)
+            .putInt(PREFIX_LAST_PAGE + essayId, lastPage.coerceAtLeast(0))
+            .apply()
+    }
+
+    fun getEssayProgress(essayId: String): EssayProgress {
+        return EssayProgress(
+            percent = prefs.getInt(PREFIX_PROGRESS + essayId, 0),
+            lastPage = prefs.getInt(PREFIX_LAST_PAGE + essayId, 0)
+        )
     }
 
     fun getUserSession(): UserSession? {

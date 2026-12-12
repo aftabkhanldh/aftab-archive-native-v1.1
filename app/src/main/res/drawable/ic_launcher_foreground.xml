@@ -6,97 +6,152 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Tiny Celestial Spark Above AK Monogram -->
-    <path
-        android:pathData="M54,21.5 L54.9,23.8 L57.2,24.7 L54.9,25.6 L54,27.9 L53.1,25.6 L50.8,24.7 L53.1,23.8 Z"
-        android:fillColor="#F6CC94" />
-
-    <!-- Golden Serif "AK" Monogram Directly Above Book -->
-    <!-- Letter A -->
-    <path
-        android:pathData="M39.6,31.5 L42.8,31.5 L50.6,54.5 L47.2,54.5 L44.9,47.8 L35.2,47.8 L33.1,54.5 L30.8,54.5 L39.6,31.5 Z M40.9,35.6 L36.1,45.8 L44.2,45.8 L40.9,35.6 Z">
+    <!-- Warm Golden Spine Radiance Glow Rising Behind AK -->
+    <path android:pathData="M32,63 L54,28 L76,63 Z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="linear"
-                android:startX="30"
+                android:startX="54"
+                android:startY="64"
+                android:endX="54"
+                android:endY="28">
+                <item android:offset="0.0" android:color="#40F3C78E" />
+                <item android:offset="0.55" android:color="#1AB8692E" />
+                <item android:offset="1.0" android:color="#00070403" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Luminous 4-Point Celestial Star Crowning Top Apex -->
+    <path
+        android:pathData="M54,20.2 L55.05,22.95 L57.8,24.0 L55.05,25.05 L54,27.8 L52.95,25.05 L50.2,24.0 L52.95,22.95 Z"
+        android:fillColor="#FFF6DF" />
+
+    <!-- Subtle Depth Bevel Shadow Underneath AK Monogram -->
+    <path
+        android:pathData="M40.3,32.4 L43.5,32.4 L51.3,55.2 L47.8,55.2 L45.5,48.6 L35.8,48.6 L33.7,55.2 L31.3,55.2 L40.3,32.4 Z M41.5,36.4 L36.7,46.6 L44.8,46.6 L41.5,36.4 Z"
+        android:fillColor="#992A1205" />
+    <path
+        android:pathData="M57.9,32.4 L61.3,32.4 L61.3,43.0 L73.1,32.4 L76.3,32.4 L65.2,42.3 L77.5,55.2 L73.7,55.2 L63.0,44.2 L61.3,45.8 L61.3,55.2 L57.9,55.2 Z"
+        android:fillColor="#992A1205" />
+
+    <!-- Bold Architectural Serif "A" in Brushed Antique Gold -->
+    <path
+        android:pathData="M39.6,31.5 L42.8,31.5 L50.6,54.3 L47.1,54.3 L44.8,47.7 L35.1,47.7 L33.0,54.3 L30.6,54.3 L39.6,31.5 Z M40.8,35.5 L36.0,45.7 L44.1,45.7 L40.8,35.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="31"
                 android:startY="31"
-                android:endX="52"
+                android:endX="50"
                 android:endY="55">
-                <item android:offset="0.0" android:color="#FCE2B8" />
-                <item android:offset="0.55" android:color="#E3AC72" />
-                <item android:offset="1.0" android:color="#C8743A" />
+                <item android:offset="0.0" android:color="#FFF6DF" />
+                <item android:offset="0.52" android:color="#F3C78E" />
+                <item android:offset="1.0" android:color="#B8692E" />
             </gradient>
         </aapt:attr>
     </path>
     <!-- A Serifs -->
-    <path android:pathData="M28.8,53.5 L35.2,53.5 L35.2,55.0 L28.8,55.0 Z" android:fillColor="#E3AC72" />
-    <path android:pathData="M45.2,53.5 L52.4,53.5 L52.4,55.0 L45.2,55.0 Z" android:fillColor="#D9985A" />
+    <path android:pathData="M28.6,53.3 L35.2,53.3 L35.2,54.8 L28.6,54.8 Z" android:fillColor="#F3C78E" />
+    <path android:pathData="M45.0,53.3 L52.3,53.3 L52.3,54.8 L45.0,54.8 Z" android:fillColor="#C97F40" />
 
-    <!-- Letter K -->
+    <!-- Bold Architectural Serif "K" in Brushed Antique Gold -->
     <path
-        android:pathData="M57.2,31.5 L60.6,31.5 L60.6,42.3 L72.4,31.5 L75.6,31.5 L64.5,41.6 L76.8,54.5 L73.1,54.5 L62.3,43.5 L60.6,45.1 L60.6,54.5 L57.2,54.5 Z">
+        android:pathData="M57.2,31.5 L60.6,31.5 L60.6,42.1 L72.4,31.5 L75.6,31.5 L64.5,41.4 L76.8,54.3 L73.0,54.3 L62.3,43.3 L60.6,44.9 L60.6,54.3 L57.2,54.3 Z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="linear"
-                android:startX="56"
+                android:startX="57"
                 android:startY="31"
-                android:endX="78"
+                android:endX="77"
                 android:endY="55">
-                <item android:offset="0.0" android:color="#FCE2B8" />
-                <item android:offset="0.55" android:color="#E3AC72" />
-                <item android:offset="1.0" android:color="#C8743A" />
+                <item android:offset="0.0" android:color="#FFF6DF" />
+                <item android:offset="0.52" android:color="#F3C78E" />
+                <item android:offset="1.0" android:color="#B8692E" />
             </gradient>
         </aapt:attr>
     </path>
     <!-- K Serifs -->
-    <path android:pathData="M55.0,31.5 L62.8,31.5 L62.8,33.0 L55.0,33.0 Z" android:fillColor="#FCE2B8" />
-    <path android:pathData="M70.6,31.5 L77.4,31.5 L77.4,33.0 L70.6,33.0 Z" android:fillColor="#FCE2B8" />
-    <path android:pathData="M55.0,53.5 L62.8,53.5 L62.8,55.0 L55.0,55.0 Z" android:fillColor="#D9985A" />
-    <path android:pathData="M71.4,53.5 L78.6,53.5 L78.6,55.0 L71.4,55.0 Z" android:fillColor="#C8743A" />
+    <path android:pathData="M55.0,31.5 L62.8,31.5 L62.8,33.0 L55.0,33.0 Z" android:fillColor="#FFF6DF" />
+    <path android:pathData="M70.5,31.5 L77.4,31.5 L77.4,33.0 L70.5,33.0 Z" android:fillColor="#FFF6DF" />
+    <path android:pathData="M55.0,53.3 L62.8,53.3 L62.8,54.8 L55.0,54.8 Z" android:fillColor="#C97F40" />
+    <path android:pathData="M71.3,53.3 L78.6,53.3 L78.6,54.8 L71.3,54.8 Z" android:fillColor="#B8692E" />
 
-    <!-- Minimalist Open Book Base -->
-    <!-- Copper Outer Binding Under Pages -->
+    <!-- SCULPTED OPEN ANCIENT BOOK -->
+    <!-- Outer Metallic Bronze-Copper Cover Cradle -->
     <path
-        android:pathData="M26.5,64.2 L29.0,63.5 L29.0,75.4 C36.5,73.0 46.5,74.2 54.0,78.4 C61.5,74.2 71.5,73.0 79.0,75.4 L79.0,63.5 L81.5,64.2 L81.5,77.6 C72.5,74.6 62.0,75.8 54.0,80.4 C46.0,75.8 35.5,74.6 26.5,77.6 Z"
-        android:fillColor="#C8743A" />
-
-    <!-- Left Open Page -->
-    <path
-        android:pathData="M29.2,62.2 C36.2,59.4 46.2,60.4 53.3,64.8 L53.3,76.8 C46.2,72.9 36.2,71.9 29.2,74.5 Z">
+        android:pathData="M24.8,64.2 L27.6,63.2 L27.6,75.8 C35.8,73.2 46.2,74.5 54.0,79.0 C61.8,74.5 72.2,73.2 80.4,75.8 L80.4,63.2 L83.2,64.2 L83.2,78.4 C73.6,75.1 62.4,76.4 54.0,81.4 C45.6,76.4 34.4,75.1 24.8,78.4 Z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="linear"
-                android:startX="29"
-                android:startY="60"
-                android:endX="53"
-                android:endY="76">
-                <item android:offset="0.0" android:color="#FCE2B8" />
-                <item android:offset="1.0" android:color="#E3AC72" />
+                android:startX="25"
+                android:startY="64"
+                android:endX="83"
+                android:endY="81">
+                <item android:offset="0.0" android:color="#C8743A" />
+                <item android:offset="0.5" android:color="#9C4E20" />
+                <item android:offset="1.0" android:color="#6E3210" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Right Open Page -->
+    <!-- Lower Page Stack Shadow Layer (Left & Right) -->
     <path
-        android:pathData="M78.8,62.2 C71.8,59.4 61.8,60.4 54.7,64.8 L54.7,76.8 C61.8,72.9 71.8,71.9 78.8,74.5 Z">
+        android:pathData="M27.6,63.4 C35.2,60.8 45.6,62.0 53.3,66.2 L53.3,77.6 C45.6,73.8 35.2,72.8 27.6,75.4 Z"
+        android:fillColor="#A66530" />
+    <path
+        android:pathData="M80.4,63.4 C72.8,60.8 62.4,62.0 54.7,66.2 L54.7,77.6 C62.4,73.8 72.8,72.8 80.4,75.4 Z"
+        android:fillColor="#8C5123" />
+
+    <!-- Top Sculpted Left Page (Ivory-Gold) -->
+    <path
+        android:pathData="M29.4,61.6 C36.6,58.6 46.4,59.8 53.3,64.5 L53.3,76.2 C46.4,72.0 36.6,71.0 29.4,73.8 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="29"
+                android:startY="59"
+                android:endX="53"
+                android:endY="75">
+                <item android:offset="0.0" android:color="#FFF6DF" />
+                <item android:offset="0.65" android:color="#F3C78E" />
+                <item android:offset="1.0" android:color="#D49552" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Top Sculpted Right Page (Warm Antique Gold) -->
+    <path
+        android:pathData="M78.6,61.6 C71.4,58.6 61.6,59.8 54.7,64.5 L54.7,76.2 C61.6,72.0 71.4,71.0 78.6,73.8 Z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="linear"
                 android:startX="55"
                 android:startY="64"
                 android:endX="79"
-                android:endY="74">
-                <item android:offset="0.0" android:color="#E3AC72" />
-                <item android:offset="1.0" android:color="#C8743A" />
+                android:endY="73">
+                <item android:offset="0.0" android:color="#F3C78E" />
+                <item android:offset="0.65" android:color="#D99855" />
+                <item android:offset="1.0" android:color="#B8692E" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Subtle Book Page Lines -->
+    <!-- Crisp Binding Crease & Spine Ornament -->
     <path
-        android:pathData="M33.5,65.2 Q41.5,63.2 49.5,66.2 M33.5,69.0 Q41.5,67.0 49.5,70.0 M74.5,65.2 Q66.5,63.2 58.5,66.2 M74.5,69.0 Q66.5,67.0 58.5,70.0"
-        android:strokeWidth="1.0"
-        android:strokeColor="#66281408"
+        android:pathData="M54,64.4 L54,79.6"
+        android:strokeWidth="1.2"
+        android:strokeColor="#3A1B0A"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M54,77.6 L55.4,79.4 L54,81.2 L52.6,79.4 Z"
+        android:fillColor="#FFF6DF" />
+
+    <!-- Delicate Curved Book Page Script Lines -->
+    <path
+        android:pathData="M33.4,64.6 Q41.4,62.4 49.6,65.8 M33.4,68.2 Q41.4,66.0 49.6,69.4 M74.6,64.6 Q66.6,62.4 58.4,65.8 M74.6,68.2 Q66.6,66.0 58.4,69.4"
+        android:strokeWidth="0.85"
+        android:strokeColor="#59281206"
         android:strokeLineCap="round"
         android:fillColor="#00000000" />
 </vector>

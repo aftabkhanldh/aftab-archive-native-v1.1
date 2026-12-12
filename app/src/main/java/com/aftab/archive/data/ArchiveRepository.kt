@@ -42,16 +42,27 @@ class ArchiveRepository {
                 buildList {
                     for (i in 0 until arr.length()) {
                         val obj = arr.getJSONObject(i)
+                        val title = obj.safeStr("title")
+                        val desc = obj.safeStr("description")
+                        val body = obj.safeStr("body")
+                        val wordCount = body.split(Regex("\\s+")).filter { it.isNotBlank() }.size
+                        val mins = (wordCount / 180).coerceAtLeast(2)
                         add(
                             Essay(
                                 id = obj.safeStr("id"),
-                                title = obj.safeStr("title"),
+                                titleEn = title,
+                                titleHi = title,
                                 category = obj.safeStr("category", "My Own Theories & Thoughts"),
                                 status = obj.safeStr("status", "Personal perspective"),
+                                author = "Aftab Khan",
                                 date = obj.safeStr("created_at").take(10),
-                                description = obj.safeStr("description"),
-                                credit = obj.safeStr("credit"),
-                                body = obj.safeStr("body"),
+                                readTimeEn = "$mins min read",
+                                readTimeHi = "$mins मिनट",
+                                summaryEn = desc,
+                                summaryHi = desc,
+                                references = obj.safeStr("credit"),
+                                bodyEn = body,
+                                bodyHi = body,
                                 isUniversal = obj.optBoolean("is_universal", false),
                                 aiApproved = !obj.has("ai_approved") || obj.isNull("ai_approved") || obj.optBoolean("ai_approved", true),
                                 isFromCloud = true
@@ -105,12 +116,18 @@ class ArchiveRepository {
                 buildList {
                     for (i in 0 until arr.length()) {
                         val obj = arr.getJSONObject(i)
+                        val gTitle = obj.safeStr("title")
+                        val gCaption = obj.safeStr("caption")
                         add(
                             GalleryArtifact(
                                 id = obj.safeStr("id"),
-                                title = obj.safeStr("title"),
+                                titleEn = gTitle,
+                                titleHi = gTitle,
                                 category = obj.safeStr("category", "Cosmology").ifBlank { "Cosmology" },
-                                caption = obj.safeStr("caption"),
+                                descEn = gCaption,
+                                descHi = gCaption,
+                                factEn = gCaption,
+                                factHi = gCaption,
                                 credit = obj.safeStr("credit", "The Aftab Archive").ifBlank { "The Aftab Archive" },
                                 imageUrl = obj.safeStr("image_url").takeIf { it.isNotBlank() },
                                 artType = "deepfield",
@@ -332,7 +349,7 @@ class ArchiveRepository {
                 "None"
             } else {
                 sources.joinToString("\n\n---\n\n") { s ->
-                    "[Title: ${s.title} | Status: ${s.status}]\n${s.body.take(1400)}"
+                    "[Title: ${s.titleEn} | Status: ${s.status}]\n${s.bodyEn.take(1400)}"
                 }
             }
 

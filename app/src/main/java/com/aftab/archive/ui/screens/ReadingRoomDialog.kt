@@ -39,6 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -54,18 +55,26 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.aftab.archive.data.AppLanguage
 import com.aftab.archive.data.Essay
+import com.aftab.archive.data.EssayProgress
+import com.aftab.archive.data.LocalizedUi
 import com.aftab.archive.data.ReaderTheme
+import com.aftab.archive.data.UiStrings
 import com.aftab.archive.ui.theme.CosmicColors
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ReadingRoomDialog(
+    ui: LocalizedUi,
+    language: AppLanguage,
     essay: Essay,
+    initialProgress: EssayProgress?,
     readerTheme: ReaderTheme,
     fontSizeSp: Float,
     isBookmarked: Boolean,
+    onProgressChanged: (pageIndex: Int, totalPages: Int) -> Unit,
     onToggleBookmark: () -> Unit,
     onToggleTheme: () -> Unit,
     onFontSmaller: () -> Unit,
@@ -80,12 +89,27 @@ fun ReadingRoomDialog(
     val pageAccent = if (isParchment) CosmicColors.Copper else CosmicColors.Gold
     val pageBorder = if (isParchment) Color(0xFFD5BE96) else CosmicColors.BorderSubtle
 
-    val pages = remember(essay.id, essay.body, fontSizeSp) {
-        paginateEssay(essay.body, fontSizeSp)
+    val essayTitle = essay.title(language)
+    val essaySummary = essay.summary(language)
+    val essayBody = essay.body(language)
+
+    val pages = remember(essay.id, language, essayBody, fontSizeSp) {
+        paginateEssay(essayBody, fontSizeSp)
     }
 
-    val pagerState = rememberPagerState(pageCount = { pages.size })
+    val startPage = remember(essay.id) {
+        (initialProgress?.lastPage ?: 0).coerceIn(0, (pages.size - 1).coerceAtLeast(0))
+    }
+
+    val pagerState = rememberPagerState(
+        initialPage = startPage,
+        pageCount = { pages.size }
+    )
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(pagerState.currentPage, pages.size, essay.id) {
+        onProgressChanged(pagerState.currentPage, pages.size)
+    }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -114,7 +138,7 @@ fun ReadingRoomDialog(
                 }
 
                 Text(
-                    text = essay.title,
+                    text = essayTitle,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp,
@@ -155,7 +179,7 @@ fun ReadingRoomDialog(
 
             // Theme Indicator Strip
             Text(
-                text = if (isParchment) "ANCIENT PARCHMENT · SWIPE PAGES" else "DARK INK · SWIPE PAGES",
+                text = if (isParchment) ui.readerParchmentLabel else ui.readerDarkInkLabel,
                 style = MaterialTheme.typography.labelSmall,
                 color = CosmicColors.Gold.copy(alpha = 0.8f),
                 modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -203,24 +227,32 @@ fun ReadingRoomDialog(
                                 .padding(start = 14.dp, end = 20.dp, top = 22.dp, bottom = 22.dp)
                         ) {
                             if (pageIndex == 0) {
+                                val catLabel = UiStrings.localizeCategory(essay.category, language).uppercase()
+                                val statusLabel = UiStrings.localizeStatus(essay.status, language).uppercase()
                                 Text(
-                                    text = "${essay.category.uppercase()} · ${essay.status.uppercase()}",
+                                    text = "$catLabel · $statusLabel",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = pageAccent
                                 )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = "${essay.author} · ${essay.date} · ${essay.readTime(language)}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = pageMuted
+                                )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = essay.title,
+                                    text = essayTitle,
                                     fontFamily = FontFamily.Serif,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = (fontSizeSp + 4f).sp,
                                     lineHeight = (fontSizeSp + 10f).sp,
                                     color = pageInk
                                 )
-                                if (essay.description.isNotBlank()) {
+                                if (essaySummary.isNotBlank()) {
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Text(
-                                        text = essay.description,
+                                        text = essaySummary,
                                         fontFamily = FontFamily.Serif,
                                         fontStyle = FontStyle.Italic,
                                         fontSize = (fontSizeSp - 1.5f).sp,
@@ -252,16 +284,16 @@ fun ReadingRoomDialog(
                                 HorizontalDivider(color = pageAccent.copy(alpha = 0.35f))
                                 Spacer(modifier = Modifier.height(10.dp))
                                 Text(
-                                    text = "— Aftab Khan (${essay.date})",
+                                    text = "— ${essay.author} (${essay.date})",
                                     fontFamily = FontFamily.Serif,
                                     fontWeight = FontWeight.SemiBold,
                                     fontSize = 13.5.sp,
                                     color = pageAccent
                                 )
-                                if (essay.credit.isNotBlank()) {
+                                if (essay.references.isNotBlank()) {
                                     Spacer(modifier = Modifier.height(6.dp))
                                     Text(
-                                        text = essay.credit,
+                                        text = "${ui.referencesLabel}: ${essay.references}",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = pageMuted,
                                         fontSize = 12.sp
@@ -302,12 +334,13 @@ fun ReadingRoomDialog(
                 }
 
                 Column(modifier = Modifier.weight(1f)) {
+                    val pct = (((pagerState.currentPage + 1).toFloat() / pages.size.coerceAtLeast(1)) * 100f).toInt()
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Page ${pagerState.currentPage + 1} / ${pages.size}",
+                            text = "${ui.readerPagePrefix} ${pagerState.currentPage + 1} / ${pages.size} ($pct%)",
                             style = MaterialTheme.typography.labelMedium,
                             color = CosmicColors.Ink
                         )
@@ -380,7 +413,6 @@ private fun paginateEssay(body: String, fontSizeSp: Float): List<List<String>> {
 
     if (paragraphs.isEmpty()) return listOf(listOf(""))
 
-    // Estimate comfortable character capacity per page based on font size
     val maxCharsPerPage = when {
         fontSizeSp >= 22f -> 460
         fontSizeSp >= 19f -> 580

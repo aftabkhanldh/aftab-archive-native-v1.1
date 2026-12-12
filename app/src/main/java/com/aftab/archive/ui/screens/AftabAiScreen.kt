@@ -47,13 +47,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aftab.archive.data.AiMessage
 import com.aftab.archive.data.AiMode
+import com.aftab.archive.data.AppLanguage
 import com.aftab.archive.data.Essay
-import com.aftab.archive.data.StarterData
+import com.aftab.archive.data.LocalizedUi
 import com.aftab.archive.ui.theme.CosmicColors
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AftabAiScreen(
+    ui: LocalizedUi,
+    language: AppLanguage,
     mode: AiMode,
     messages: List<AiMessage>,
     onModeChange: (AiMode) -> Unit,
@@ -75,12 +78,12 @@ fun AftabAiScreen(
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         Text(
-            text = "04 / DUAL-LAYER ARCHIVE INTELLIGENCE",
+            text = ui.aiKicker,
             style = MaterialTheme.typography.labelSmall,
             color = CosmicColors.Gold
         )
         Text(
-            text = "Aftab AI",
+            text = ui.aiHeading,
             style = MaterialTheme.typography.headlineMedium,
             color = CosmicColors.Ink
         )
@@ -101,6 +104,7 @@ fun AftabAiScreen(
             ) {
                 AiMode.entries.forEach { m ->
                     val active = m == mode
+                    val title = if (m == AiMode.KNOWLEDGE) ui.aiModeKnowledgeTitle else ui.aiModeMindTitle
                     Surface(
                         modifier = Modifier
                             .weight(1f)
@@ -110,7 +114,7 @@ fun AftabAiScreen(
                         color = if (active) CosmicColors.Gold else CosmicColors.Surface
                     ) {
                         Text(
-                            text = m.title,
+                            text = title,
                             fontSize = 12.5.sp,
                             fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
                             color = if (active) CosmicColors.Background else CosmicColors.Muted,
@@ -125,7 +129,7 @@ fun AftabAiScreen(
         Spacer(modifier = Modifier.height(6.dp))
 
         Text(
-            text = mode.subtitle,
+            text = if (mode == AiMode.KNOWLEDGE) ui.aiModeKnowledgeSub else ui.aiModeMindSub,
             style = MaterialTheme.typography.bodyMedium,
             color = CosmicColors.Muted,
             fontSize = 12.5.sp
@@ -169,12 +173,35 @@ fun AftabAiScreen(
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 if (!msg.isUser) {
-                                    Text(
-                                        text = if (msg.isThinking) "SYNTHESIZING…" else "ARCHIVE INTELLIGENCE",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = CosmicColors.Gold
-                                    )
-                                    Spacer(modifier = Modifier.height(4.dp))
+                                    val badgeText = when {
+                                        msg.isThinking -> ui.aiSynthesizing
+                                        mode == AiMode.AFTAB_MIND -> ui.aiLayerMindBadge
+                                        else -> ui.aiLayerKnowledgeBadge
+                                    }
+                                    Surface(
+                                        shape = RoundedCornerShape(50),
+                                        color = if (mode == AiMode.AFTAB_MIND) {
+                                            CosmicColors.Gold.copy(alpha = 0.14f)
+                                        } else {
+                                            CosmicColors.CosmicBlue.copy(alpha = 0.12f)
+                                        },
+                                        border = BorderStroke(
+                                            0.8.dp,
+                                            if (mode == AiMode.AFTAB_MIND) {
+                                                CosmicColors.Gold.copy(alpha = 0.4f)
+                                            } else {
+                                                CosmicColors.CosmicBlue.copy(alpha = 0.35f)
+                                            }
+                                        )
+                                    ) {
+                                        Text(
+                                            text = badgeText,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (mode == AiMode.AFTAB_MIND) CosmicColors.GoldBright else CosmicColors.CosmicBlue,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(6.dp))
                                 }
 
                                 Text(
@@ -187,7 +214,7 @@ fun AftabAiScreen(
                                 if (msg.citedEssays.isNotEmpty() && !msg.isThinking) {
                                     Spacer(modifier = Modifier.height(10.dp))
                                     Text(
-                                        text = "CITED ESSAYS",
+                                        text = ui.aiCitedEssaysLabel,
                                         style = MaterialTheme.typography.labelSmall,
                                         color = CosmicColors.Muted
                                     )
@@ -217,7 +244,7 @@ fun AftabAiScreen(
                                                     )
                                                     Spacer(modifier = Modifier.width(5.dp))
                                                     Text(
-                                                        text = essay.title,
+                                                        text = essay.title(language),
                                                         fontSize = 11.5.sp,
                                                         color = CosmicColors.GoldBright,
                                                         maxLines = 1
@@ -243,7 +270,7 @@ fun AftabAiScreen(
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            StarterData.aiSuggestions.forEach { suggestion ->
+            ui.aiSuggestions.forEach { suggestion ->
                 Surface(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
@@ -276,7 +303,7 @@ fun AftabAiScreen(
                 modifier = Modifier.weight(1f),
                 singleLine = true,
                 placeholder = {
-                    Text("Ask anything (Hindi / English / Hinglish)…", color = CosmicColors.Muted, fontSize = 13.sp)
+                    Text(ui.aiInputHint, color = CosmicColors.Muted, fontSize = 13.sp)
                 },
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = CosmicColors.Gold,

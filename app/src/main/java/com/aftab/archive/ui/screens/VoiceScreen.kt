@@ -53,6 +53,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aftab.archive.audio.VoicePlayerState
+import com.aftab.archive.data.AppLanguage
+import com.aftab.archive.data.LocalizedUi
+import com.aftab.archive.data.UiStrings
 import com.aftab.archive.data.VoiceEpisode
 import com.aftab.archive.ui.theme.CosmicColors
 import kotlin.math.abs
@@ -60,6 +63,8 @@ import kotlin.math.sin
 
 @Composable
 fun VoiceScreen(
+    ui: LocalizedUi,
+    language: AppLanguage,
     episodes: List<VoiceEpisode>,
     playerState: VoicePlayerState,
     onSelectEpisode: (VoiceEpisode) -> Unit,
@@ -77,18 +82,18 @@ fun VoiceScreen(
     ) {
         item {
             Text(
-                text = "03 / SPOKEN REFLECTIONS",
+                text = ui.voiceKicker,
                 style = MaterialTheme.typography.labelSmall,
                 color = CosmicColors.Gold
             )
             Text(
-                text = "The Voice",
+                text = ui.voiceHeading,
                 style = MaterialTheme.typography.headlineMedium,
                 color = CosmicColors.Ink
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Spoken essays, late-night reflections aur recorded discussions — kyunki har khayal sirf kagaz par nahi, awaaz mein bhi zinda rehta hai.",
+                text = ui.voiceLead,
                 style = MaterialTheme.typography.bodyMedium,
                 color = CosmicColors.Muted
             )
@@ -108,7 +113,7 @@ fun VoiceScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = active.category.uppercase(),
+                                text = UiStrings.localizeCategory(active.category, language).uppercase(),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = CosmicColors.Gold
                             )
@@ -121,7 +126,6 @@ fun VoiceScreen(
 
                         Spacer(modifier = Modifier.height(14.dp))
 
-                        // Animated Equalizer Bars
                         EqualizerVisualizer(
                             isPlaying = playerState.isPlaying,
                             modifier = Modifier
@@ -146,7 +150,7 @@ fun VoiceScreen(
                         if (!playerState.errorText.isNullOrBlank()) {
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = playerState.errorText,
+                                text = ui.voiceStreamError,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = CosmicColors.ErrorRed,
                                 fontSize = 12.sp
@@ -155,7 +159,6 @@ fun VoiceScreen(
 
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        // Controls Row
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
@@ -237,7 +240,7 @@ fun VoiceScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = "Read Spoken Transcript",
+                                            text = ui.voiceTranscriptLabel,
                                             style = MaterialTheme.typography.titleMedium,
                                             color = CosmicColors.GoldBright,
                                             fontSize = 13.5.sp
@@ -270,7 +273,7 @@ fun VoiceScreen(
         item {
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "All Episodes (${episodes.size})",
+                text = "${ui.voiceAllEpisodes} (${episodes.size})",
                 style = MaterialTheme.typography.titleLarge,
                 color = CosmicColors.Ink
             )
@@ -298,7 +301,7 @@ fun VoiceScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = ep.category.uppercase(),
+                                text = UiStrings.localizeCategory(ep.category, language).uppercase(),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = CosmicColors.Gold
                             )

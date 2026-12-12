@@ -68,8 +68,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.aftab.archive.data.AppLanguage
 import com.aftab.archive.data.Essay
+import com.aftab.archive.data.LocalizedUi
 import com.aftab.archive.data.StarterData
+import com.aftab.archive.data.UiStrings
 import com.aftab.archive.ui.components.AkBookEmblem
 import com.aftab.archive.ui.theme.CosmicColors
 import kotlinx.coroutines.delay
@@ -77,6 +80,8 @@ import kotlinx.coroutines.delay
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
+    ui: LocalizedUi,
+    language: AppLanguage,
     essays: List<Essay>,
     onExploreLibrary: () -> Unit,
     onAskAi: () -> Unit,
@@ -89,13 +94,13 @@ fun HomeScreen(
     LaunchedEffect(Unit) {
         while (true) {
             delay(4500L)
-            questionIdx = (questionIdx + 1) % StarterData.heroQuestions.size
+            questionIdx = (questionIdx + 1) % ui.heroQuestions.size
         }
     }
 
     val universalEssays = remember(essays) {
         val featured = essays.filter { it.isUniversal }
-        if (featured.isNotEmpty()) featured else essays.take(4)
+        if (featured.isNotEmpty()) featured else essays.take(5)
     }
 
     LazyColumn(
@@ -128,7 +133,7 @@ fun HomeScreen(
                             )
                             Spacer(modifier = Modifier.width(7.dp))
                             Text(
-                                text = "PERSONAL KNOWLEDGE & INTELLECTUAL LEGACY",
+                                text = ui.heroBadge,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = CosmicColors.GoldBright,
                                 letterSpacing = 1.sp
@@ -140,7 +145,7 @@ fun HomeScreen(
 
                     // Rotating Existential Question
                     AnimatedContent(
-                        targetState = StarterData.heroQuestions[questionIdx],
+                        targetState = ui.heroQuestions[questionIdx % ui.heroQuestions.size],
                         transitionSpec = {
                             (fadeIn(tween(450)) + slideInVertically { it / 3 })
                                 .togetherWith(fadeOut(tween(300)))
@@ -160,7 +165,7 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
-                        text = "एक दिमाग़।\nएक ब्रह्मांड।",
+                        text = ui.heroTitle,
                         fontFamily = FontFamily.Serif,
                         fontWeight = FontWeight.Bold,
                         fontSize = 30.sp,
@@ -168,7 +173,7 @@ fun HomeScreen(
                         color = CosmicColors.Ink
                     )
                     Text(
-                        text = "Ek kabhi na khatam hone wali khoj.",
+                        text = ui.heroSubItalic,
                         fontFamily = FontFamily.Serif,
                         fontStyle = FontStyle.Italic,
                         fontSize = 17.sp,
@@ -178,7 +183,7 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
-                        text = "Quantum physics, singularity, agnostic inquiry, philosophy aur insaani dimaag ke sawaal — likhe, bole aur archive kiye hue. Ek zinda kitaab jo aage bhi seekhne walon ke kaam aaye.",
+                        text = ui.heroLead,
                         style = MaterialTheme.typography.bodyMedium,
                         color = CosmicColors.Muted
                     )
@@ -193,11 +198,11 @@ fun HomeScreen(
                     ) {
                         Text(
                             text = buildAnnotatedString {
-                                append("“Main jawab dene nahi aaya. Main sawaal poochhne aaya hoon — kyunki ")
+                                append(ui.heroQuotePrefix)
                                 withStyle(SpanStyle(color = CosmicColors.GoldBright, fontWeight = FontWeight.Medium)) {
-                                    append("sawaal hi ek zinda dimaag ka sabse imaandaar saboot hai.")
+                                    append(ui.heroQuoteHighlight)
                                 }
-                                append("”")
+                                append(ui.heroQuoteSuffix)
                             },
                             fontFamily = FontFamily.Serif,
                             fontSize = 13.5.sp,
@@ -224,7 +229,7 @@ fun HomeScreen(
                         ) {
                             Icon(Icons.Outlined.Book, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Explore Library", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Text(ui.ctaExploreLibrary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                         }
 
                         OutlinedButton(
@@ -236,7 +241,7 @@ fun HomeScreen(
                         ) {
                             Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Ask Aftab AI", fontSize = 13.sp)
+                            Text(ui.ctaAskAi, fontSize = 13.sp)
                         }
 
                         OutlinedButton(
@@ -248,7 +253,7 @@ fun HomeScreen(
                         ) {
                             Icon(Icons.Outlined.PersonOutline, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("About AK", fontSize = 13.sp)
+                            Text(ui.ctaAboutAk, fontSize = 13.sp)
                         }
 
                         OutlinedButton(
@@ -258,7 +263,7 @@ fun HomeScreen(
                             shape = RoundedCornerShape(12.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
                         ) {
-                            Text("✦ Cosmic Intro", fontSize = 12.5.sp)
+                            Text(ui.ctaCosmicIntro, fontSize = 12.5.sp)
                         }
                     }
                 }
@@ -273,12 +278,12 @@ fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Knowledge Domains",
+                    text = ui.domainsHeading,
                     style = MaterialTheme.typography.titleLarge,
                     color = CosmicColors.Ink
                 )
                 Text(
-                    text = "All 8 Domains →",
+                    text = ui.allDomainsLink,
                     style = MaterialTheme.typography.labelMedium,
                     color = CosmicColors.Gold,
                     modifier = Modifier.clickable { onExploreLibrary() }
@@ -303,7 +308,7 @@ fun HomeScreen(
                         border = BorderStroke(1.dp, CosmicColors.BorderSubtle)
                     ) {
                         Text(
-                            text = domain,
+                            text = UiStrings.localizeCategory(domain, language),
                             style = MaterialTheme.typography.bodyMedium,
                             color = CosmicColors.Ink,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
@@ -321,12 +326,12 @@ fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Universal Questions",
+                    text = ui.universalHeading,
                     style = MaterialTheme.typography.titleLarge,
                     color = CosmicColors.Ink
                 )
                 Text(
-                    text = "Open Library →",
+                    text = ui.openLibraryLink,
                     style = MaterialTheme.typography.labelMedium,
                     color = CosmicColors.Gold,
                     modifier = Modifier.clickable { onExploreLibrary() }
@@ -351,7 +356,7 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = essay.category.uppercase(),
+                            text = UiStrings.localizeCategory(essay.category, language).uppercase(),
                             style = MaterialTheme.typography.labelSmall,
                             color = CosmicColors.Gold,
                             maxLines = 1,
@@ -365,7 +370,7 @@ fun HomeScreen(
                             border = BorderStroke(1.dp, CosmicColors.Copper.copy(alpha = 0.4f))
                         ) {
                             Text(
-                                text = essay.status,
+                                text = UiStrings.localizeStatus(essay.status, language),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = CosmicColors.GoldBright,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -376,15 +381,16 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = essay.title,
+                        text = essay.title(language),
                         style = MaterialTheme.typography.titleLarge,
                         color = CosmicColors.Ink
                     )
 
-                    if (essay.description.isNotBlank()) {
+                    val summary = essay.summary(language)
+                    if (summary.isNotBlank()) {
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = essay.description,
+                            text = summary,
                             style = MaterialTheme.typography.bodyMedium,
                             color = CosmicColors.Muted,
                             maxLines = 2,
@@ -417,14 +423,14 @@ fun HomeScreen(
                 ) {
                     Column {
                         Text(
-                            text = "EXISTENTIAL MANIFESTO",
+                            text = ui.manifestoKicker,
                             style = MaterialTheme.typography.labelMedium,
                             color = CosmicColors.Gold
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = buildAnnotatedString {
-                                append("“Nihilism ka matlab yeh nahi ki zindagi bekaar hai — matlab yeh hai ki upar se koi script thopi nahi gayi. ")
+                                append(ui.manifestoPrefix)
                                 withStyle(
                                     SpanStyle(
                                         color = CosmicColors.GoldBright,
@@ -432,9 +438,9 @@ fun HomeScreen(
                                         fontWeight = FontWeight.SemiBold
                                     )
                                 ) {
-                                    append("Matlab dhoondhna band karo, matlab banana shuru karo.")
+                                    append(ui.manifestoHighlight)
                                 }
-                                append("”")
+                                append(ui.manifestoSuffix)
                             },
                             fontFamily = FontFamily.Serif,
                             fontSize = 16.sp,
@@ -449,14 +455,14 @@ fun HomeScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "— Aftab Khan",
+                                text = ui.manifestoAuthor,
                                 fontFamily = FontFamily.Serif,
                                 fontWeight = FontWeight.SemiBold,
                                 color = CosmicColors.GoldBright,
                                 fontSize = 13.sp
                             )
                             Text(
-                                text = "EXPLORE · QUESTION · PRESERVE",
+                                text = ui.manifestoFooter,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = CosmicColors.Muted
                             )
@@ -470,7 +476,10 @@ fun HomeScreen(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AboutAftabDialog(onDismiss: () -> Unit) {
+fun AboutAftabDialog(
+    ui: LocalizedUi,
+    onDismiss: () -> Unit
+) {
     val context = LocalContext.current
     fun openUrl(url: String) {
         runCatching {
@@ -485,7 +494,7 @@ fun AboutAftabDialog(onDismiss: () -> Unit) {
         Surface(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
+                .padding(12.dp),
             shape = RoundedCornerShape(24.dp),
             color = CosmicColors.Surface,
             border = BorderStroke(1.dp, CosmicColors.Gold.copy(alpha = 0.45f))
@@ -494,21 +503,21 @@ fun AboutAftabDialog(onDismiss: () -> Unit) {
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(20.dp)
+                    .padding(18.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "THE MIND BEHIND THE ARCHIVE",
+                            text = ui.aboutKicker,
                             style = MaterialTheme.typography.labelSmall,
                             color = CosmicColors.Gold
                         )
                         Text(
-                            text = "About Aftab Khan",
+                            text = ui.aboutHeading,
                             style = MaterialTheme.typography.headlineMedium,
                             color = CosmicColors.Ink
                         )
@@ -518,67 +527,168 @@ fun AboutAftabDialog(onDismiss: () -> Unit) {
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
+                // Emblem + Identity
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    AkBookEmblem(size = 76.dp, showDashedRing = true)
-                    Spacer(modifier = Modifier.width(16.dp))
+                    AkBookEmblem(size = 82.dp, showAstrolabeRing = true)
+                    Spacer(modifier = Modifier.width(14.dp))
                     Column {
                         Text(
                             text = "Aftab Khan",
                             fontFamily = FontFamily.Serif,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp,
-                            color = CosmicColors.GoldBright
+                            fontSize = 21.sp,
+                            color = CosmicColors.IvoryGold
                         )
+                        Spacer(modifier = Modifier.height(3.dp))
                         Text(
-                            text = "INDEPENDENT THINKER · ENDLESS STUDENT",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = CosmicColors.Muted
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(18.dp))
-
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = CosmicColors.Background.copy(alpha = 0.7f),
-                    border = BorderStroke(1.dp, CosmicColors.BorderSubtle)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            text = "“I break things to make them stronger.”",
-                            fontFamily = FontFamily.Serif,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 17.sp,
-                            color = CosmicColors.GoldBright
-                        )
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Text(
-                            text = "Main Aftab Khan hoon — ek independent thinker, skeptical observer aur endless student. Mera technical safar cybersecurity, Linux, Android aur malware analysis se shuru hua, jahan maine systems ko tod kar unke andar ka asli mechanism samajhna seekha.",
+                            text = ui.aboutRoleLine,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = CosmicColors.Ink
-                        )
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Text(
-                            text = "Wahi first-principles curiosity mujhe agnosticism, existential philosophy, quantum physics, cosmology aur human neuroscience tak le aayi. Main established beliefs ko bina sawaal kiye accept nahi karta — chahe woh technology ho, society ho ya Ishwar ka vichaar.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = CosmicColors.Muted
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = "From malware analysis to philosophical inquiry.\nBreak. Learn. Rebuild.",
-                            fontFamily = FontFamily.Serif,
-                            fontStyle = FontStyle.Italic,
-                            color = CosmicColors.Gold,
-                            fontSize = 14.sp
+                            fontSize = 12.5.sp,
+                            color = CosmicColors.Gold
                         )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
+                // Verified Credentials Pills Grid
+                Text(
+                    text = ui.aboutCredentialsHeading,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = CosmicColors.Gold
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    ui.aboutCredentials.forEach { cred ->
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = CosmicColors.SurfaceElevated,
+                            border = BorderStroke(1.dp, CosmicColors.Gold.copy(alpha = 0.35f))
+                        ) {
+                            Text(
+                                text = cred,
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = CosmicColors.GoldBright,
+                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Signature Creeds
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = CosmicColors.Background.copy(alpha = 0.72f),
+                    border = BorderStroke(1.dp, CosmicColors.BorderSubtle)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = ui.aboutCreed1,
+                            fontFamily = FontFamily.Serif,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.5.sp,
+                            color = CosmicColors.IvoryGold
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = ui.aboutCreed2,
+                            fontFamily = FontFamily.Serif,
+                            fontStyle = FontStyle.Italic,
+                            fontSize = 14.sp,
+                            color = CosmicColors.Gold
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // The Unscripted Path Narrative
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = CosmicColors.Background.copy(alpha = 0.65f),
+                    border = BorderStroke(1.dp, CosmicColors.BorderMuted)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = ui.aboutPathHeading,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = CosmicColors.Gold
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text(
+                            text = ui.aboutPathPara1,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = CosmicColors.Ink,
+                            lineHeight = 21.sp
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text(
+                            text = ui.aboutPathPara2,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = CosmicColors.Ink.copy(alpha = 0.92f),
+                            lineHeight = 21.sp
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text(
+                            text = ui.aboutPathPara3,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = CosmicColors.Muted,
+                            lineHeight = 21.sp
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Illuminated Shayari / Personal Verse Card
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = CosmicColors.SurfaceElevated,
+                    border = BorderStroke(1.2.dp, CosmicColors.Gold.copy(alpha = 0.55f))
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                Brush.linearGradient(
+                                    colors = listOf(
+                                        CosmicColors.DeepCopper.copy(alpha = 0.36f),
+                                        CosmicColors.Surface.copy(alpha = 0.96f)
+                                    )
+                                )
+                            )
+                            .padding(18.dp)
+                    ) {
+                        Column {
+                            Text(
+                                text = "✦ ${ui.aboutShayariHeading}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = CosmicColors.GoldBright
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Text(
+                                text = ui.aboutShayariVerse,
+                                fontFamily = FontFamily.Serif,
+                                fontStyle = FontStyle.Italic,
+                                fontSize = 14.5.sp,
+                                lineHeight = 23.sp,
+                                color = CosmicColors.IvoryGold
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Digital Legacy Charter
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = CosmicColors.SurfaceElevated,
@@ -586,19 +696,19 @@ fun AboutAftabDialog(onDismiss: () -> Unit) {
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(
-                            text = "DIGITAL LEGACY CHARTER",
+                            text = ui.aboutCharterKicker,
                             style = MaterialTheme.typography.labelSmall,
                             color = CosmicColors.Gold
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "Built to outlive its creator.",
+                            text = ui.aboutCharterHeading,
                             style = MaterialTheme.typography.titleLarge,
                             color = CosmicColors.Ink
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "Yeh archive kisi temporary algorithm ya social-media feed ke liye nahi bana. Har essay permanent structure, author attribution, date history aur readable format mein preserve hota hai — taaki aane wale dashakon mein bhi jo log zindagi, vigyaan aur astitva ko samajhna chahein, woh yahan se seekh sakein.",
+                            text = ui.aboutCharterBody,
                             style = MaterialTheme.typography.bodyMedium,
                             color = CosmicColors.Muted
                         )
@@ -619,7 +729,7 @@ fun AboutAftabDialog(onDismiss: () -> Unit) {
                         ),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Portfolio ↗", fontWeight = FontWeight.SemiBold)
+                        Text(ui.aboutPortfolio, fontWeight = FontWeight.SemiBold)
                     }
                     OutlinedButton(
                         onClick = { openUrl("https://github.com/aftabkhanldh") },
@@ -627,7 +737,7 @@ fun AboutAftabDialog(onDismiss: () -> Unit) {
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = CosmicColors.Ink),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("GitHub ↗")
+                        Text(ui.aboutGithub)
                     }
                     OutlinedButton(
                         onClick = { openUrl("https://www.instagram.com/aftab.khan.in/") },
@@ -635,7 +745,7 @@ fun AboutAftabDialog(onDismiss: () -> Unit) {
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = CosmicColors.Ink),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Instagram ↗")
+                        Text(ui.aboutInstagram)
                     }
                     OutlinedButton(
                         onClick = { openUrl("mailto:help.24x7.ak@gmail.com") },
@@ -643,7 +753,7 @@ fun AboutAftabDialog(onDismiss: () -> Unit) {
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = CosmicColors.Ink),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Email ↗")
+                        Text(ui.aboutEmail)
                     }
                 }
             }

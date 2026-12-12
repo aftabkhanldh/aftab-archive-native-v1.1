@@ -1,18 +1,23 @@
 package com.aftab.archive.data
 
-enum class ArchiveTab(val label: String) {
-    HOME("Home"),
-    LIBRARY("Library"),
-    GALLERY("Gallery"),
-    VOICE("Voice"),
-    AI("Aftab AI"),
-    CONNECT("Connect")
+enum class AppLanguage(val code: String, val badge: String) {
+    EN("en", "EN"),
+    HI("hi", "हिं")
 }
 
-enum class LibrarySubTab(val label: String) {
-    ESSAYS("Essays"),
-    BOOKS("Books"),
-    SAVED("Saved")
+enum class ArchiveTab {
+    HOME,
+    LIBRARY,
+    GALLERY,
+    VOICE,
+    AI,
+    CONNECT
+}
+
+enum class LibrarySubTab {
+    ESSAYS,
+    BOOKS,
+    SAVED
 }
 
 enum class ReaderTheme {
@@ -20,48 +25,83 @@ enum class ReaderTheme {
     DARK_INK
 }
 
-enum class AiMode(val title: String, val subtitle: String) {
-    KNOWLEDGE(
-        title = "Explore Knowledge",
-        subtitle = "Science, philosophy, cosmology aur universal questions — Aftab ke documented notes se clearly alag rakh kar."
-    ),
-    AFTAB_MIND(
-        title = "Explore Aftab's Mind",
-        subtitle = "Sirf Aftab ke documented essays aur recordings se jawab, exact clickable sources ke saath."
-    )
+enum class AiMode {
+    KNOWLEDGE,
+    AFTAB_MIND
 }
+
+data class EssayProgress(
+    val percent: Int = 0,
+    val lastPage: Int = 0
+)
 
 data class Essay(
     val id: String,
-    val title: String,
+    val titleEn: String,
+    val titleHi: String,
     val category: String,
     val status: String,
+    val author: String = "Aftab Khan",
     val date: String,
-    val description: String,
-    val credit: String,
-    val body: String,
+    val readTimeEn: String,
+    val readTimeHi: String,
+    val summaryEn: String,
+    val summaryHi: String,
+    val references: String,
+    val bodyEn: String,
+    val bodyHi: String,
     val isUniversal: Boolean = false,
     val aiApproved: Boolean = true,
     val isFromCloud: Boolean = false
-)
+) {
+    fun title(lang: AppLanguage): String =
+        if (lang == AppLanguage.HI && titleHi.isNotBlank()) titleHi else titleEn
+
+    fun summary(lang: AppLanguage): String =
+        if (lang == AppLanguage.HI && summaryHi.isNotBlank()) summaryHi else summaryEn
+
+    fun body(lang: AppLanguage): String =
+        if (lang == AppLanguage.HI && bodyHi.isNotBlank()) bodyHi else bodyEn
+
+    fun readTime(lang: AppLanguage): String =
+        if (lang == AppLanguage.HI && readTimeHi.isNotBlank()) readTimeHi else readTimeEn
+}
 
 data class BookRef(
     val title: String,
     val author: String,
-    val domain: String,
-    val note: String
-)
+    val domainEn: String,
+    val domainHi: String,
+    val noteEn: String,
+    val noteHi: String
+) {
+    fun domain(lang: AppLanguage) = if (lang == AppLanguage.HI) domainHi else domainEn
+    fun note(lang: AppLanguage) = if (lang == AppLanguage.HI) noteHi else noteEn
+}
 
 data class GalleryArtifact(
     val id: String,
-    val title: String,
+    val titleEn: String,
+    val titleHi: String,
     val category: String,
-    val caption: String,
+    val descEn: String,
+    val descHi: String,
+    val factEn: String,
+    val factHi: String,
     val credit: String,
     val imageUrl: String? = null,
     val artType: String = "deepfield",
     val isFromCloud: Boolean = false
-)
+) {
+    fun title(lang: AppLanguage): String =
+        if (lang == AppLanguage.HI && titleHi.isNotBlank()) titleHi else titleEn
+
+    fun desc(lang: AppLanguage): String =
+        if (lang == AppLanguage.HI && descHi.isNotBlank()) descHi else descEn
+
+    fun fact(lang: AppLanguage): String =
+        if (lang == AppLanguage.HI && factHi.isNotBlank()) factHi else factEn
+}
 
 data class VoiceEpisode(
     val id: String,
