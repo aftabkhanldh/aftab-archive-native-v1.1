@@ -539,29 +539,29 @@ fun AftabArchiveLogo(
         // 5. Sculpted Open Ancient Book (Gold Outer Silhouette + Dark Recessed Inner Pages)
         val bookOuter = Path().apply {
             moveTo(15.5f * s, 40.5f * s)
-            quadraticTo(23.8f * s, 36.8f * s, 32.0f * s, 41.2f * s)
-            quadraticTo(40.2f * s, 36.8f * s, 48.5f * s, 40.5f * s)
+            quadraticBezierTo(23.8f * s, 36.8f * s, 32.0f * s, 41.2f * s)
+            quadraticBezierTo(40.2f * s, 36.8f * s, 48.5f * s, 40.5f * s)
             lineTo(46.8f * s, 48.2f * s)
-            quadraticTo(39.5f * s, 44.6f * s, 32.0f * s, 48.4f * s)
-            quadraticTo(24.5f * s, 44.6f * s, 17.2f * s, 48.2f * s)
+            quadraticBezierTo(39.5f * s, 44.6f * s, 32.0f * s, 48.4f * s)
+            quadraticBezierTo(24.5f * s, 44.6f * s, 17.2f * s, 48.2f * s)
             close()
         }
         drawPath(bookOuter, brush = goldBrush, alpha = 0.96f)
 
         val leftInner = Path().apply {
             moveTo(17.2f * s, 41.6f * s)
-            quadraticTo(24.4f * s, 38.4f * s, 31.4f * s, 42.1f * s)
+            quadraticBezierTo(24.4f * s, 38.4f * s, 31.4f * s, 42.1f * s)
             lineTo(31.4f * s, 47.2f * s)
-            quadraticTo(24.4f * s, 43.8f * s, 18.4f * s, 47.0f * s)
+            quadraticBezierTo(24.4f * s, 43.8f * s, 18.4f * s, 47.0f * s)
             close()
         }
         drawPath(leftInner, color = Color(0xFF140B06), alpha = 0.92f)
 
         val rightInner = Path().apply {
             moveTo(46.8f * s, 41.6f * s)
-            quadraticTo(39.6f * s, 38.4f * s, 32.6f * s, 42.1f * s)
+            quadraticBezierTo(39.6f * s, 38.4f * s, 32.6f * s, 42.1f * s)
             lineTo(32.6f * s, 47.2f * s)
-            quadraticTo(39.6f * s, 43.8f * s, 45.6f * s, 47.0f * s)
+            quadraticBezierTo(39.6f * s, 43.8f * s, 45.6f * s, 47.0f * s)
             close()
         }
         drawPath(rightInner, color = Color(0xFF140B06), alpha = 0.92f)
@@ -576,9 +576,9 @@ fun AftabArchiveLogo(
         )
         val lines = Path().apply {
             moveTo(19.6f * s, 43.4f * s)
-            quadraticTo(25.2f * s, 41.3f * s, 29.8f * s, 43.7f * s)
+            quadraticBezierTo(25.2f * s, 41.3f * s, 29.8f * s, 43.7f * s)
             moveTo(44.4f * s, 43.4f * s)
-            quadraticTo(38.8f * s, 41.3f * s, 34.2f * s, 43.7f * s)
+            quadraticBezierTo(38.8f * s, 41.3f * s, 34.2f * s, 43.7f * s)
         }
         drawPath(
             path = lines,
